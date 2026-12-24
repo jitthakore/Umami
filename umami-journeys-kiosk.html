@@ -5,10 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Umami Journeys Kiosk</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,100..800&family=Rozha+One&display=swap">
 <style>
+/* The fonts ship beside the page (assets/fonts), so a slow or blocked font server can never hold up the first paint.
+   The second source is the same file on Google's server, for when this page is opened on its own without that folder. */
+@font-face{font-family:'Rozha One';font-style:normal;font-weight:400;font-display:swap;
+  src:url(assets/fonts/rozha-one-400-latin.woff2) format('woff2'),url(https://fonts.gstatic.com/s/rozhaone/v17/AlZy_zVFtYP12Zncg2kRcn35.woff2) format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Rozha One';font-style:normal;font-weight:400;font-display:swap;
+  src:url(assets/fonts/rozha-one-400-latin-ext.woff2) format('woff2'),url(https://fonts.gstatic.com/s/rozhaone/v17/AlZy_zVFtYP12Zncg2kRfH35bB0.woff2) format('woff2');
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Anek Latin';font-style:normal;font-weight:100 800;font-stretch:75% 125%;font-display:swap;
+  src:url(assets/fonts/anek-latin-latin.woff2) format('woff2'),url(https://fonts.gstatic.com/s/aneklatin/v11/co3DmWZulTRoU4a8dqrWo6Tppg.woff2) format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Anek Latin';font-style:normal;font-weight:100 800;font-stretch:75% 125%;font-display:swap;
+  src:url(assets/fonts/anek-latin-latin-ext.woff2) format('woff2'),url(https://fonts.gstatic.com/s/aneklatin/v11/co3DmWZulTRoU4a8dqrWo6rppkDi.woff2) format('woff2');
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 :root{
   /* Layout idea: a service counter. The menu is on the left, your plate sits on the right and never leaves.
      On a phone, or any screen too short for that, the plate docks to the bottom edge and opens as a sheet.
@@ -19,67 +30,80 @@
   --mustard:#E0AA1F; --ruby:#B5123E;
   --display:'Rozha One','Bodoni 72','Didot','Playfair Display',Georgia,serif;
   --body:'Anek Latin',system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif;
+  /* One type scale, in rem so it follows the reader's own text size: 13, 14, 15, 16, 17 (body), 18, 21, 24, 27 and 34 px at the usual setting.
+     Three corner sizes and the pill. The plate's own surface colours. */
+  --fs-1:.8125rem; --fs-2:.875rem; --fs-3:.9375rem; --fs-4:1rem; --fs-5:1.0625rem; --fs-6:1.125rem; --fs-7:1.3125rem; --fs-8:1.5rem; --fs-9:1.6875rem; --fs-10:2.125rem;
+  --r-1:14px; --r-2:18px; --r-3:28px; --pill:999px;
+  --plate:#FFFDF9; --plate-cell:#EFE8DB; --plate-well:#F1EADD; --plate-edge:#E3DACB; --plate-edge-2:#C9BEAB;
   color-scheme:light;
 }
 *{box-sizing:border-box}
+html{font-size:100%}
+@media (min-width:2400px){html{font-size:125%}}   /* a very large screen driven at its native size: type and the widest measures step up */
+@media (min-width:3200px){html{font-size:150%}}
 html,body{height:100%}
-body{margin:0;background:var(--ivory);color:var(--ink);font:450 17px/1.35 var(--body);overflow-wrap:break-word;
+body{margin:0;background:var(--ivory);color:var(--ink);font:450 var(--fs-5)/1.35 var(--body);overflow-wrap:break-word;
   -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--green);outline-offset:3px}
-.side :focus-visible,.co-pay :focus-visible{outline-color:var(--mustard)}
+.side :focus-visible,.co-pay :focus-visible,.toast :focus-visible,.seg [aria-current]:focus-visible,.qty button:focus-visible{outline-color:var(--mustard)}
+.x:focus-visible,.seg button:focus-visible,.qty button:focus-visible{outline-offset:-3px}   /* controls that sit edge to edge keep the ring inside */
+.dish.sm .qty button:focus-visible{outline-color:var(--green)}
+[tabindex="-1"]:focus{outline:none}   /* a heading that takes focus after a move is a place to read from, not a control */
 h1,h2,h3,p,ul{margin:0;padding:0;font-weight:inherit}
 ul{list-style:none}
 [hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+p{text-wrap:pretty}
 
 /* ---------- shell ---------- */
-.app{height:100%;display:grid;grid-template:"bar side" auto "menu side" minmax(0,1fr) / minmax(0,1fr) clamp(290px,33vw,460px)}
+.app{height:100%;display:grid;grid-template:"bar side" auto "menu side" minmax(0,1fr) / minmax(0,1fr) clamp(290px,33vw,28.75rem)}
 .app.paying{grid-template:"bar" auto "menu" minmax(0,1fr) / minmax(0,1fr)}
 .app.paying .side{display:none}
-.bar{grid-area:bar;display:flex;align-items:center;gap:10px 14px;padding:14px max(24px,(100% - 1560px) / 2) 10px;flex-wrap:wrap;container-type:inline-size}
-.menu{grid-area:menu;overflow-y:auto;padding:6px 24px 24px;view-transition-name:menu;container-type:inline-size}
-.menu>*{max-width:1560px;margin-inline:auto}   /* on very wide screens the menu stays one readable column */
+.bar{grid-area:bar;display:flex;align-items:center;gap:10px 14px;padding:14px max(24px,(100% - 97.5rem) / 2) 10px;flex-wrap:wrap;container-type:inline-size}
+.app:has(.co) .bar{padding-inline:max(24px,(100% - 1180px) / 2)}   /* the order page is a narrower column; the brand lines up with it */
+.menu{grid-area:menu;overflow-y:auto;padding:6px 24px 24px;container-type:inline-size;scrollbar-color:var(--rule) transparent;scrollbar-width:thin}
+.menu>*{max-width:97.5rem;margin-inline:auto}   /* on very wide screens the menu stays one readable column */
 .side{grid-area:side;display:flex;flex-direction:column;min-height:0;background:var(--green);color:var(--on-green)}
 
-.brand{display:flex;align-items:center;gap:10px;font:400 25px/1 var(--display);margin-right:auto}
+.brand{display:flex;align-items:center;gap:10px;font:400 var(--fs-8)/1 var(--display);margin-right:auto}
 .glyph{width:42px;height:21px;flex:none;color:var(--green)}
 .bar .brand{min-height:44px}
-.seg{display:flex;padding:4px;border-radius:999px;background:var(--wash)}
-.seg button{min-height:44px;padding:0 18px;border-radius:999px;font-weight:650;color:var(--ink-dim)}
-.seg [aria-pressed=true]{background:var(--green);color:var(--on-green)}
-.mode{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 6px 0 16px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--rule)}
+.seg{display:flex;padding:4px;border-radius:var(--pill);background:var(--wash)}
+.seg button{min-height:44px;padding:0 18px;border-radius:var(--pill);font-weight:650;color:var(--ink-dim)}
+.seg [aria-current=page]{background:var(--green);color:var(--on-green)}
+.mode{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 6px 0 16px;border-radius:var(--pill);box-shadow:inset 0 0 0 1.5px var(--rule)}
 .mode b{font-weight:650}
-.mode span{font-size:14px;color:var(--ink-dim);padding:4px 12px;border-radius:999px;background:var(--wash)}
+.mode span{font-size:var(--fs-2);color:var(--ink-dim);padding:4px 12px;border-radius:var(--pill);background:var(--wash)}
 
 .lead{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
 .lead h1{font:400 clamp(30px,3vw,40px)/1.05 var(--display)}
 .lead p{color:var(--ink-dim);max-width:84ch}
 /* the 10: mustard marks prices and actions, ruby marks savings and deals */
-.pill{display:inline-block;padding:0 9px;border-radius:999px;background:var(--mustard);color:var(--ink);font-style:normal;font-weight:650;font-size:14px;line-height:1.55;white-space:nowrap}
+.pill{display:inline-block;padding:0 9px;border-radius:var(--pill);background:var(--mustard);color:var(--ink);font-style:normal;font-weight:650;font-size:var(--fs-2);line-height:1.55;white-space:nowrap}
 .gilt{background:var(--mustard);color:var(--ink)}
 .hot{background:var(--ruby);color:#fff}
 .pill.on{background:var(--green);color:var(--on-green)}
-.pill.mine{background:var(--ruby);color:#FFE08A}
 
 /* ---------- home: the wall of journeys ---------- */
 .home{min-height:100%;display:flex;flex-direction:column}
-.wall{--cols:4;flex:1;max-height:calc(12 / var(--cols) * 392px);display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:minmax(172px,1fr);gap:12px}   /* ponytail: the 12 is the tile count (eleven journeys and Surprise me), which fills whole rows at 4, 3, 2 or 1 across. Change it if the menu grows. */
-.tile{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:7px;padding:13px 16px 14px;border-radius:14px;transition:transform .12s}
+.wall{--cols:4;flex:1;max-height:calc(12 / var(--cols) * 300px);display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:minmax(172px,1fr);gap:12px}   /* ponytail: the 12 is the tile count (eleven journeys and Surprise me), which fills whole rows at 4, 3, 2 or 1 across. Change it if the menu grows. */
+.tile{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:7px;padding:13px 16px 14px;border-radius:var(--r-1);transition:transform .12s}
 .tile:not(.lucky){background:var(--card);box-shadow:0 0 0 1px var(--rule)}
 .tile:active{transform:scale(.97)}
 .t-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:6px 8px;width:100%}
 .t-country{font-weight:650;font-size:clamp(14px,1.25cqw,18px);line-height:1.3;color:var(--ink-dim)}
 .t-title{font:400 clamp(19px,2.3cqw,32px)/1.04 var(--display);text-wrap:balance}
 .t-price{margin-top:auto;display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap}
-.t-price b{padding:5px 14px;border-radius:999px;background:var(--mustard);font:700 semi-expanded clamp(18px,1.7cqw,24px)/1.2 var(--body);font-variant-numeric:tabular-nums}
+.t-price b{padding:5px 14px;border-radius:var(--pill);background:var(--mustard);font:700 semi-expanded clamp(18px,1.7cqw,24px)/1.2 var(--body);font-variant-numeric:tabular-nums}
 .lucky .t-country{color:var(--ink)}
-.lucky .t-price{font-weight:600;font-size:15px;line-height:1.3}
+.lucky .t-price{font-weight:600;font-size:var(--fs-3);line-height:1.3}
 
 /* a flat top-down plate, used on tiles, the country page and the order review */
 .mini{--m:26px;--g:calc(var(--m) * .2);display:inline-flex;flex-direction:column;flex:none;gap:var(--g);
-  padding:calc(var(--g) * 1.5);border-radius:calc(var(--m) * .36);background:#FFFDF9;box-shadow:0 0 0 calc(var(--m) * .06) var(--mustard)}
+  padding:calc(var(--g) * 1.5);border-radius:calc(var(--m) * .36);background:var(--plate);box-shadow:0 0 0 calc(var(--m) * .06) var(--mustard)}
 .mini>.band{display:grid;grid-auto-flow:column;grid-template-rows:var(--m) var(--m);grid-auto-columns:var(--m);gap:var(--g)}
-.cell{position:relative;border-radius:calc(var(--m) * .2);background:#EFE8DB}
+.cell{position:relative;border-radius:calc(var(--m) * .2);background:var(--plate-cell)}
 .cell.big,.well.big{grid-row:span 2;grid-column:span 2}
 .cell.tall,.well.tall{grid-row:span 2}
 .cell.cup,.well.cup{border-radius:50%;aspect-ratio:1;width:100%;align-self:center;justify-self:center}
@@ -89,47 +113,47 @@ ul{list-style:none}
 
 /* ---------- country page: the combo is the hero, single dishes are a quiet list under it ---------- */
 .country{display:flex;flex-direction:column;gap:12px}
-.hero{view-transition-name:hero;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 28px;align-items:center;padding:22px 24px 24px;border-radius:18px;background:var(--card);box-shadow:0 0 0 2px var(--mustard)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 28px;align-items:center;padding:22px 24px 24px;border-radius:var(--r-2);background:var(--card);box-shadow:0 0 0 2px var(--mustard)}
 .h-copy{display:flex;flex-direction:column;gap:8px}
 .h-plate{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .h-plate .mini{--m:clamp(30px,7cqw,58px)}
-.h-plate p{max-width:42ch;font-size:14.5px;line-height:1.35;color:var(--ink-dim)}
-.back{align-self:flex-start;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border-radius:999px;font-weight:650;box-shadow:inset 0 0 0 1.5px currentColor}
+.h-plate p{max-width:42ch;font-size:var(--fs-3);line-height:1.35;color:var(--ink-dim)}
+.back{align-self:flex-start;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border-radius:var(--pill);font-weight:650;box-shadow:inset 0 0 0 1.5px currentColor}
 .back::before{content:"";width:9px;height:9px;border-left:2.5px solid;border-bottom:2.5px solid;transform:rotate(45deg);margin-left:4px}
 .c-country{font-weight:650;color:var(--ink-dim)}
 .c-title{font:400 clamp(28px,7.4cqw,60px)/1 var(--display);text-wrap:balance}
 .c-story{max-width:40ch;line-height:1.4;color:var(--ink-dim)}
 .ctas{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:10px}
-.cta{display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:4px 12px;text-align:left;padding:18px 24px;border-radius:16px;transition:transform .12s}
+.cta{display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:4px 12px;text-align:left;padding:18px 24px;border-radius:var(--r-2);transition:transform .12s}
 .cta:active{transform:scale(.98)}
-.cta span{flex-basis:100%;font-weight:700;font-size:24px;line-height:1.15}
-.cta b{font:700 semi-expanded 34px/1 var(--body);font-variant-numeric:tabular-nums}
-.cta small{flex-basis:100%;font-size:15px;font-weight:550}
+.cta span{flex-basis:100%;font-weight:700;font-size:var(--fs-8);line-height:1.15}
+.cta b{font:700 semi-expanded var(--fs-10)/1 var(--body);font-variant-numeric:tabular-nums}
+.cta small{flex-basis:100%;font-size:var(--fs-3);font-weight:600}
 .cta.alt{padding:14px 18px;color:var(--green);box-shadow:inset 0 0 0 1.5px var(--green)}
-.cta.alt span{font-size:18px}.cta.alt b{font-size:22px}
+.cta.alt span{font-size:var(--fs-6)}.cta.alt b{font-size:var(--fs-7)}
 
 /* a miniature kitchen on each journey page: one neutral chef figure, the country shows in the technique and the ingredient */
 .kitchen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
 .chef{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
 .chef svg{width:100%;max-width:104px;height:auto;overflow:visible}
-.chef figcaption{font-size:13px;line-height:1.25;color:var(--ink-dim);text-wrap:balance}
+.chef figcaption{font-size:var(--fs-1);line-height:1.25;color:var(--ink-dim);text-wrap:balance}
 .k-body{fill:var(--green)}
-.k-apron,.k-hat{fill:#FFFDF9;stroke:var(--green);stroke-width:1.2}
+.k-apron,.k-hat{fill:var(--plate);stroke:var(--green);stroke-width:1.2}
 .k-top{fill:var(--mustard)}
-.k-ves{fill:#EFE8DB;stroke:var(--green);stroke-width:1.2;stroke-linejoin:round}
+.k-ves{fill:var(--plate-cell);stroke:var(--green);stroke-width:1.2;stroke-linejoin:round}
 .k-limb{fill:none;stroke:var(--green);stroke-width:4.5;stroke-linecap:round}
-.k-tool{fill:#C9BEAB;stroke:var(--green);stroke-width:1}
+.k-tool{fill:var(--plate-edge-2);stroke:var(--green);stroke-width:1}
 .k-line{fill:none;stroke:#A99C86;stroke-width:2.6;stroke-linecap:round}
-.k-flow{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:17;stroke-dashoffset:17;animation:k-flow 2.6s linear infinite}
-.k-arm{transform-origin:38px 37px;animation:k-stir 1.5s ease-in-out infinite}
-.k-pound .k-arm{animation:k-pound .8s cubic-bezier(.5,0,.9,.4) infinite}
-.k-chop .k-arm{animation:k-chop 1.5s ease-in-out infinite}
-.k-flip .k-arm{animation:k-flip 1.7s ease-in-out infinite}
-.k-pour .k-arm{animation:k-pour 2.6s ease-in-out infinite}
-.k-roll .k-arm{animation:k-roll .9s ease-in-out infinite}
+.k-flow{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:17;stroke-dashoffset:17;animation:k-flow 2.6s linear 6}
+.k-arm{transform-origin:38px 37px;animation:k-stir 1.5s ease-in-out 6}
+.k-pound .k-arm{animation:k-pound .8s cubic-bezier(.5,0,.9,.4) 6}
+.k-chop .k-arm{animation:k-chop 1.5s ease-in-out 6}
+.k-flip .k-arm{animation:k-flip 1.7s ease-in-out 6}
+.k-pour .k-arm{animation:k-pour 2.6s ease-in-out 6}
+.k-roll .k-arm{animation:k-roll .9s ease-in-out 6}
 .k-roll .two{animation-direction:reverse}
-.k-toss{transform-origin:63.5px 42px;animation:k-toss 1.7s ease-in-out infinite}
-.k-ball{transform-origin:56px 50px;animation:k-ball .9s ease-in-out infinite}
+.k-toss{transform-origin:63.5px 42px;animation:k-toss 1.7s ease-in-out 6}
+.k-ball{transform-origin:56px 50px;animation:k-ball .9s ease-in-out 6}
 @keyframes k-stir{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(8deg)}}
 @keyframes k-pound{0%,100%{transform:rotate(-13deg)}45%{transform:rotate(5deg)}}
 @keyframes k-chop{0%,30%,60%,100%{transform:rotate(-20deg)}15%,45%{transform:rotate(1deg)}}
@@ -141,83 +165,100 @@ ul{list-style:none}
 @keyframes k-ball{50%{transform:rotate(180deg) scale(1.07,.93)}}
 
 /* related dishes that are not on the plate yet */
-.rel-box{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.rel-box{display:flex;flex-direction:column;gap:8px;margin-top:18px}   /* suggestions sit under the list they belong to, so a list never moves when one appears */
 .country .rel-box{margin:0}
-.rel-box h2{font:700 17px/1.3 var(--body);color:var(--ruby)}
+.rel-box h2{font:700 var(--fs-5)/1.3 var(--body);color:var(--ink-dim)}
 .rels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:8px}
-.rel{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;padding:8px 12px 8px 8px;border-radius:14px;background:var(--card);box-shadow:0 0 0 1.5px var(--ruby);transition:transform .12s}
+.rel{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;padding:8px 12px 8px 8px;border-radius:var(--r-1);background:var(--card);box-shadow:0 0 0 1px var(--rule);transition:transform .12s}
 .rel:active{transform:scale(.97)}
 .rel .slot{width:52px;height:52px}
 .r-t{display:flex;flex-direction:column;gap:1px}
-.r-t b{font-weight:700;font-size:16px;line-height:1.2}
-.r-t i{font-style:normal;font-size:13.5px;color:var(--ink-dim)}
+.r-t b{font-weight:700;font-size:var(--fs-4);line-height:1.2}
+.r-t i{font-style:normal;font-size:var(--fs-2);color:var(--ink-dim)}
 .r-buy{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 
-.rows h2{font:650 16px/1.3 var(--body);color:var(--ink-dim);padding:6px 0 8px}
-.singles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:0 24px}
-.dish{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 12px 10px 10px;border-radius:14px;background:var(--card);box-shadow:0 0 0 1px var(--rule)}
+.rows h2{font:650 var(--fs-4)/1.3 var(--body);color:var(--ink-dim);padding:6px 0 8px}
+.singles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(400px,100%),1fr));gap:0 24px}
+.dish{display:grid;grid-template:1fr auto / auto minmax(0,1fr);gap:8px 14px;align-items:start;padding:10px 12px 10px 10px;border-radius:var(--r-1);background:var(--card);box-shadow:0 0 0 1px var(--rule)}
 .dish.on{box-shadow:0 0 0 2px var(--mustard)}
-.slot{position:relative;width:66px;height:66px;border-radius:50%;background:#FFFDF9;box-shadow:0 0 0 1.5px var(--mustard)}
-.slot img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.slot{position:relative;width:66px;height:66px;border-radius:50%;background:var(--plate);box-shadow:0 0 0 1.5px var(--mustard)}
+.slot img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
 .slot .tok{--s:66%}
-.dish h3{font:700 18px/1.2 var(--body)}
-.dish p{margin-top:3px;font-size:14.5px;line-height:1.32;color:var(--ink-dim)}
-.chip{display:inline-block;margin-right:7px;padding:0 8px;border-radius:999px;font-size:13px;font-weight:700;line-height:1.5;background:var(--wash);color:var(--ink)}
-.dish .pill{font-size:13px}
-.d-buy{display:flex;flex-direction:column;align-items:flex-end;gap:7px}
-.price{padding:6px 13px;border-radius:999px;background:var(--mustard);font:700 semi-expanded 18px/1 var(--body);font-variant-numeric:tabular-nums}
-.add{min-width:74px;min-height:46px;padding:0 18px;border-radius:999px;background:var(--green);color:var(--on-green);font-weight:700;transition:transform .12s}
+.dish h3{font:700 var(--fs-6)/1.2 var(--body)}
+.dish p{margin-top:3px;font-size:var(--fs-3);line-height:1.32;color:var(--ink-dim)}
+.chip{display:inline-block;margin-right:7px;padding:0 8px;border-radius:var(--pill);font-size:var(--fs-1);font-weight:700;line-height:1.5;background:var(--wash);color:var(--ink)}
+.d-buy{grid-column:2;display:flex;align-items:center;justify-content:space-between;gap:10px}   /* the price and the control keep their places whether the control reads Add or counts, so adding a dish moves nothing */
+.price{padding:6px 13px;border-radius:var(--pill);background:var(--mustard);font:700 semi-expanded var(--fs-6)/1 var(--body);font-variant-numeric:tabular-nums}
+.add{min-width:74px;min-height:46px;padding:0 18px;border-radius:var(--pill);background:var(--green);color:var(--on-green);font-weight:700;transition:transform .12s}
 .add:active{transform:scale(.94)}
-.dish.sm{gap:12px;padding:9px 0;border-radius:0;background:none;box-shadow:none;border-top:1px solid var(--rule)}
+/* once a dish is on the plate its Add button becomes a counter in the same place */
+.qty{display:inline-flex;align-items:center;border-radius:var(--pill);background:var(--green);color:var(--on-green)}
+.qty button{width:44px;height:46px;border-radius:var(--pill);font-size:var(--fs-7);font-weight:700;line-height:1;transition:transform .12s}
+.qty button:active{transform:scale(.88)}
+.qty b{min-width:26px;text-align:center;font:700 var(--fs-5)/1 var(--body);font-variant-numeric:tabular-nums}
+.dish.sm{grid-template:auto / auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:9px 0;border-radius:0;background:none;box-shadow:none;border-top:1px solid var(--rule)}
 .dish.sm .slot{width:46px;height:46px}
-.dish.sm h3{font-size:16px}
-.dish.sm p{font-size:13.5px}
-.dish.sm .d-buy{flex-direction:row;align-items:center;gap:10px}
-.dish.sm .price{padding:0;background:none;font-size:16px}
-.dish.sm .add{min-width:44px;width:44px;min-height:44px;padding:0;background:none;color:var(--green);box-shadow:inset 0 0 0 1.5px var(--green);font-size:22px;line-height:1}
+.dish.sm h3{font-size:var(--fs-4)}
+.dish.sm p{font-size:var(--fs-2)}
+.dish.sm .d-buy{grid-column:auto;min-width:11.5rem}
+.dish.sm .price{padding:0;background:none;font-size:var(--fs-4)}
+.dish.sm .add{min-width:44px;width:44px;min-height:44px;padding:0;background:none;color:var(--green);box-shadow:inset 0 0 0 1.5px var(--green);font-size:var(--fs-7);line-height:1}
+.dish.sm .qty{background:none;color:var(--green);box-shadow:inset 0 0 0 1.5px var(--green)}
+.dish.sm .qty button{height:44px}
 .diet{display:inline-block;position:relative;width:.82em;height:.82em;margin-right:.4em;border:2px solid;background:#fff;vertical-align:-.04em}
 .diet::after{content:"";position:absolute;background:currentColor}
 .diet.veg{color:#0A8A3A}.diet.veg::after{inset:17%;border-radius:50%}
 .diet.nonveg{color:#8B4513}.diet.nonveg::after{inset:8%;clip-path:polygon(50% 8%,94% 90%,6% 90%)}
 
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.tab{min-height:46px;padding:0 20px;border-radius:999px;font-weight:650;background:var(--wash);color:var(--ink-dim)}
-.tab[aria-selected=true]{background:var(--green);color:var(--on-green)}
-.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:8px}
+.tab{min-height:46px;padding:0 20px;border-radius:var(--pill);font-weight:650;background:var(--wash);color:var(--ink-dim)}
+.tab[aria-pressed=true]{background:var(--green);color:var(--on-green)}
+.courses{position:sticky;top:0;z-index:2;margin:0 -24px 6px;padding:6px 24px;background:var(--ivory)}   /* the course tabs stay in reach however far the list has scrolled */
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:8px;scroll-margin-top:70px}
 
 /* ---------- the plate panel (the 30) ---------- */
-.p-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:16px 18px 0}
-.p-head h2{font:400 24px/1 var(--display);margin-right:auto}
-.pchip{min-height:44px;min-width:44px;padding:0 13px;border-radius:999px;font-weight:650;font-size:15px;color:var(--on-green-dim);box-shadow:inset 0 0 0 1.5px var(--rule-green)}
+.p-head{flex:none;display:flex;align-items:center;gap:8px;padding:16px 18px 0}
+.p-head h2{font:400 var(--fs-8)/1 var(--display);margin-right:auto;white-space:nowrap}
+.chips{display:flex;gap:8px;min-width:0;margin:-6px;padding:6px;overflow-x:auto;scrollbar-width:none}   /* however many plates, the chips keep to one row and scroll */
+.chips .pchip{flex:none}
+.pchip{min-height:44px;min-width:44px;padding:0 13px;border-radius:var(--pill);font-weight:650;font-size:var(--fs-3);color:var(--on-green-dim);box-shadow:inset 0 0 0 1.5px var(--rule-green)}
 .pchip[aria-pressed=true]{background:var(--on-green);color:var(--ink);box-shadow:none}
-.pchip.new{padding:0;font-size:22px;line-height:1;border:1.5px dashed color-mix(in srgb,var(--on-green) 45%,transparent);box-shadow:none}
+.pchip.new{padding:0;font-size:var(--fs-7);line-height:1;border:1.5px dashed color-mix(in srgb,var(--on-green) 45%,transparent);box-shadow:none}
 .more-btn{display:none}
 .stagewrap{container-type:inline-size;flex:none}
 .stage{--h:min(60cqw,var(--hmax,270px),34vh);position:relative;height:calc(var(--h) + var(--n,0) * 10px + var(--x,0) * 44px);perspective:1100px;perspective-origin:50% 12%}
-.p-mid{flex:1;min-height:0;overflow-y:auto;padding:0 18px 8px;display:flex;flex-direction:column;gap:10px}
-.nudge,.pb{padding:11px 14px 9px;border-radius:14px;font-size:15.5px;line-height:1.35}
-.nudge strong{font-weight:750}
+.p-mid{flex:1;min-height:0;overflow-y:auto;padding:0 18px 8px;display:flex;flex-direction:column;gap:10px;scrollbar-color:var(--rule-green) transparent;scrollbar-width:thin}
+.p-mid>.hint{font-size:var(--fs-4)}
+.nudge,.pb{padding:11px 14px 9px;border-radius:var(--r-1);font-size:var(--fs-3);line-height:1.35}
+.nudge strong{font-weight:700}
+.nudge{background:var(--green-rise);color:var(--on-green)}   /* an offer is a quiet row under the dishes; the one filled button in the panel is Pay */
 .n-btns{display:flex;align-items:center;gap:4px 16px;flex-wrap:wrap;margin-top:7px}
-.n-go{min-height:44px;padding:0 18px;border-radius:999px;background:var(--mustard);color:var(--ink);font-weight:700}
+.n-go{min-height:44px;padding:0 18px;border-radius:var(--pill);font-weight:700;box-shadow:inset 0 0 0 1.5px currentColor}
+.pb .n-go{color:var(--green)}
 .n-no{min-height:44px;padding:0 6px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .line{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;align-items:center;gap:8px;min-height:46px;border-top:1px solid var(--rule-green)}
 .line:first-child{border-top:0}
 .l-n{font-weight:650;line-height:1.2;padding:5px 0}
-.l-n small{display:block;font-size:13.5px;font-weight:500;color:var(--on-green-dim)}
-.line>b{font:650 16px/1 var(--body);font-variant-numeric:tabular-nums}
+.l-n small{display:block;font-size:var(--fs-2);font-weight:450;color:var(--on-green-dim)}
+.line>b{font:650 var(--fs-4)/1 var(--body);font-variant-numeric:tabular-nums}
+.line.deal{min-height:36px;color:var(--on-green-dim)}   /* what each deal took off, so the lines add up to the price below */
+.line.deal .l-n{font-weight:600}
 .x{position:relative;width:44px;height:44px;border-radius:50%;background:var(--green-rise)}
 .x::before,.x::after{content:"";position:absolute;left:14px;right:14px;top:21px;height:2px;border-radius:2px;background:var(--on-green);transform:rotate(45deg)}
 .x::after{transform:rotate(-45deg)}
 .p-foot{flex:none;display:flex;flex-direction:column;gap:10px;padding:12px 18px 18px;border-top:1px solid var(--rule-green)}
+.p-foot:empty{display:none}
+.p-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;margin-top:auto}
+.chev{display:none}
 .sum{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sum div{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
-.tier{font-weight:700;font-size:18px;line-height:1.2}
-.amt{font:700 semi-expanded 27px/1 var(--body);font-variant-numeric:tabular-nums}
-.sum.all .tier{font-size:16px;font-weight:650}.sum.all .amt{font-size:20px}
-.pay{width:100%;min-height:62px;padding:0 24px;border-radius:16px;font:700 semi-expanded 21px/1 var(--body);font-variant-numeric:tabular-nums;transition:transform .12s}
+.tier{font-weight:700;font-size:var(--fs-6);line-height:1.2}
+.amt{font:700 semi-expanded var(--fs-9)/1 var(--body);font-variant-numeric:tabular-nums}
+.sum.all .tier{font-size:var(--fs-4);font-weight:650}.sum.all .amt{font-size:var(--fs-7)}
+.pay{width:100%;min-height:62px;padding:0 24px;border-radius:var(--r-2);font:700 semi-expanded var(--fs-7)/1 var(--body);font-variant-numeric:tabular-nums;transition:transform .12s}
 .pay:active{transform:scale(.98)}
-.hint{color:var(--ink-dim);font-size:15px;line-height:1.4}
-.side .hint,.co-pay .hint{color:var(--on-green-dim)}
+.hint{color:var(--ink-dim);font-size:var(--fs-3);line-height:1.4}
+.side .hint,.co-pay .hint,.side .link,.co-pay .link{color:var(--on-green-dim)}
 
 /* ---------- the plate, in 3D. It grows a section for every dish: a sandwich takes a large square, everything else a small one ---------- */
 .rig{--W:min(80cqw,var(--wmax,430px),var(--h) * 1.5);--u:calc(var(--W) / 140);--rx:52deg;--rz:-11deg;--k:calc(.235 * var(--un,4) + .06);--dp:calc(.06 + .47 * var(--rows,1));
@@ -227,28 +268,30 @@ ul{list-style:none}
   transform:translateZ(calc((var(--n,0) * -6.5 - 7) * var(--u)))}
 .bob{position:absolute;inset:0;transform-style:preserve-3d}
 .slab{--c:calc(var(--W) * .205);--gp:calc(var(--W) * .03);position:absolute;inset:0;display:flex;flex-direction:column;gap:var(--gp);padding:calc(var(--W) * .045);
-  border-radius:calc(var(--W) * .055);transform-style:preserve-3d;background:#FFFDF9;
+  border-radius:calc(var(--W) * .055);transform-style:preserve-3d;background:var(--plate);
   box-shadow:inset 0 0 0 calc(var(--W) * .004) #FFFFFF,inset 0 0 0 calc(var(--W) * .013) var(--mustard),inset 0 0 0 calc(var(--W) * .017) #FFFFFF}
 .slab>.band{display:grid;grid-auto-flow:column;grid-template-rows:var(--c) var(--c);grid-auto-columns:var(--c);gap:var(--gp);transform-style:preserve-3d}
-.slab>b{position:absolute;inset:0;border-radius:inherit;background:#E3DACB;transform:translateZ(calc(var(--i) * -1 * var(--u)))}
-.slab>b:nth-of-type(4){background:#C9BEAB}
+.slab>b{position:absolute;inset:0;border-radius:inherit;background:var(--plate-edge);transform:translateZ(calc(var(--i) * -1 * var(--u)))}
+.slab>b:nth-of-type(4){background:var(--plate-edge-2)}
 .slab.under{transform:translateZ(calc(var(--d) * -6.5 * var(--u))) rotateZ(calc(var(--j) * 1deg))}
 .shine{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;transform:translateZ(.5px)}
 .shine::after{content:"";position:absolute;top:-30%;bottom:-30%;left:-45%;width:16%;background:rgba(224,170,31,.5);transform:skewX(-22deg)}
-.well{position:relative;border-radius:calc(var(--W) * .032);transform-style:preserve-3d;background:#F1EADD;
+.well{position:relative;border-radius:calc(var(--W) * .032);transform-style:preserve-3d;background:var(--plate-well);
   box-shadow:inset calc(var(--W) * .008) calc(var(--W) * .01) calc(var(--W) * .02) rgba(90,70,48,.36),inset calc(var(--W) * -.004) calc(var(--W) * -.005) calc(var(--W) * .008) rgba(255,255,255,.95)}
-.well.empty{cursor:pointer}
+.well.empty{cursor:pointer;transform:translateZ(.5px)}   /* lifted a hair off the plate, so a tap inside a section reaches it and not the plate under it */
 .well.empty::before{content:"";position:absolute;inset:14%;border-radius:inherit;border:calc(var(--u) * .7) dashed rgba(12,74,53,.4)}
 .up{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;
   transform:translateX(-50%) translateZ(calc(var(--z,0) * var(--u))) rotateZ(calc(var(--rz) * -1)) rotateX(calc(var(--rx) * -1))}
-.tag{--z:1;padding:.12em .7em;border-radius:999px;background:var(--green);color:var(--on-green);font:700 calc(max(11.5px,var(--u) * 4.2) / var(--sc))/1.35 var(--body);white-space:nowrap}
+.tag{--z:1;padding:.12em .7em;border-radius:var(--pill);background:var(--green);color:var(--on-green);font:700 calc(max(13px,var(--u) * 4.2) / var(--sc))/1.35 var(--body);white-space:nowrap}
 
 /* food tokens: flat stacked layers that read as a dish from above and from the side */
 .tok{--r:50%;position:absolute;left:50%;top:50%;width:var(--s,76%);aspect-ratio:1;translate:-50% -50%;transform-style:preserve-3d}
 .tok>i{position:absolute;inset:0;display:block;border-radius:var(--r);background:var(--f);transform:translateZ(calc(var(--z) * var(--u)));box-shadow:inset 0 0 0 1px rgba(60,30,10,.1)}
 .tok.flat>i{transform:none}
 .flat .up{display:none}
-.tok.flat>.bun{translate:-12% -12%}
+.tok.flat>.bun{translate:-15% -15%}
+.t-sandwich.flat>i:nth-child(n+5):nth-child(-n+7){display:none}   /* drawn flat, the lid slides aside and the filling shows as two bands in the dish's own colours */
+.t-sandwich.flat>i:nth-child(9){inset:9%}
 .tok>.sh{inset:-4%;box-shadow:none;background:rgba(60,40,20,.32);filter:blur(calc(var(--u) * 1.6))}
 .tok.flat>.sh{display:none}
 .t-sandwich{--r:18%;--s:82%}
@@ -258,19 +301,19 @@ ul{list-style:none}
 .tok>.rd{inset:auto;width:44%;height:44%;border-radius:50%;background:radial-gradient(circle at 62% 64%,var(--g) 0 11%,transparent 12%),var(--f)}
 .tok>.rg{inset:auto;width:48%;height:48%;border-radius:50%;box-shadow:none;background:radial-gradient(circle,transparent 0 35%,var(--f) 36% 66%,transparent 67%)}
 .t-dip{--s:74%}
-.t-dip>.top{background:radial-gradient(circle at 58% 60%,var(--g) 0 9%,transparent 10%),radial-gradient(circle,var(--f) 0 55%,var(--mustard) 56% 59%,#FFFDF9 60%)}
+.t-dip>.top{background:radial-gradient(circle at 58% 60%,var(--g) 0 9%,transparent 10%),radial-gradient(circle,var(--f) 0 55%,var(--mustard) 56% 59%,var(--plate) 60%)}
 .t-dessert{--s:66%}
-.tok>.sc{background:radial-gradient(circle,#FFFDF9 0 84%,var(--mustard) 85% 89%,#FFFDF9 90%)}
+.tok>.sc{background:radial-gradient(circle,var(--plate) 0 84%,var(--mustard) 85% 89%,var(--plate) 90%)}
 .t-drink{--s:82%}
-.t-drink>.hot{background:radial-gradient(circle at 50% 54%,var(--g) 0 22%,transparent 23%),radial-gradient(circle,var(--f) 0 72%,var(--mustard) 73% 77%,#FFFDF9 78%)}
+.t-drink>.hot{background:radial-gradient(circle at 50% 54%,var(--g) 0 22%,transparent 23%),radial-gradient(circle,var(--f) 0 72%,var(--mustard) 73% 77%,var(--plate) 78%)}
 .t-drink>.iced{background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,.6)) 30% 36%/26% 26% no-repeat,linear-gradient(rgba(255,255,255,.42),rgba(255,255,255,.42)) 68% 62%/22% 22% no-repeat,radial-gradient(circle at 68% 28%,var(--g) 0 11%,transparent 12%),radial-gradient(circle,var(--f) 0 78%,#F4F1EA 79%)}
 .pick{width:calc(var(--u) * .7);height:calc(var(--u) * 13);background:var(--mustard);border-radius:1px}
-.pick b{position:absolute;left:100%;top:0;padding:.1em .55em;border-radius:0 3px 3px 0;background:#FFFDF9;color:var(--green);font:700 calc(max(11.5px,var(--u) * 4) / var(--sc))/1.3 var(--body);white-space:nowrap;box-shadow:0 0 0 1px var(--mustard)}
+.pick b{position:absolute;left:100%;top:0;padding:.1em .55em;border-radius:0 3px 3px 0;background:var(--plate);color:var(--green);font:700 calc(max(13px,var(--u) * 4) / var(--sc))/1.3 var(--body);white-space:nowrap;box-shadow:0 0 0 1px var(--mustard)}
 .straw{width:calc(var(--u) * 1.3);height:calc(var(--u) * 10);margin-left:14%;border-radius:2px;background:var(--mustard);
   transform:translateX(-50%) translateZ(calc(var(--z) * var(--u))) rotateZ(calc(var(--rz) * -1)) rotateX(calc(var(--rx) * -1)) rotate(11deg)}
 .far .pick,.far .steam{display:none}
 .steam{width:calc(var(--u) * 20);height:calc(var(--u) * 40);pointer-events:none}
-.steam i{position:absolute;bottom:0;left:calc(var(--k) * 32%);width:26%;height:50%;border-radius:50%;opacity:0;background:rgba(255,255,255,.55);filter:blur(calc(var(--u) * 2));animation:steam 3.6s ease-in-out calc(var(--k) * -1.2s) infinite}
+.steam i{position:absolute;bottom:0;left:calc(var(--k) * 32%);width:26%;height:50%;border-radius:50%;opacity:0;background:rgba(255,255,255,.55);filter:blur(calc(var(--u) * 2));animation:steam 3.6s ease-in-out calc(var(--k) * -1.2s) 3}
 @keyframes steam{0%{transform:translateY(25%) scaleX(.7);opacity:0}35%{opacity:.8}100%{transform:translateY(-75%) scaleX(1.6) skewX(8deg);opacity:0}}
 
 .tok.fresh{animation:drop .58s cubic-bezier(.3,.6,.35,1) var(--dl,0ms) both}
@@ -284,62 +327,88 @@ ul{list-style:none}
 .co{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,38vw,480px);gap:24px;align-items:start;max-width:1180px;margin:0 auto}
 .co h1{font:400 clamp(32px,3.2vw,44px)/1.05 var(--display);margin-bottom:14px}
 .co-order{display:flex;flex-direction:column;gap:10px}
-.co-plate{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;padding:14px 16px;border-radius:14px;background:var(--card);box-shadow:0 0 0 1px var(--rule)}
+.co-plate{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;padding:14px 16px;border-radius:var(--r-1);background:var(--card);box-shadow:0 0 0 1px var(--rule)}
 .co-plate .mini{--m:min(22px,34cqw / (var(--un) * 1.2 + .4))}
-.co-items h3{font:700 19px/1.2 var(--body)}
-.co-items h3 .pill{margin-left:8px}
-.co-items p{margin-top:4px;color:var(--ink-dim);font-size:15px;line-height:1.35}
+.co-items h2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font:700 var(--fs-6)/1.2 var(--body)}
+.co-items h2 .pill{white-space:normal}
+.co-items p{margin-top:4px;color:var(--ink-dim);font-size:var(--fs-3);line-height:1.35}
 .co-price{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
-.co-price b{font:700 semi-expanded 21px/1.1 var(--body);font-variant-numeric:tabular-nums}
-.link{min-height:44px;color:var(--ink-dim);font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.co-price b{font:700 semi-expanded var(--fs-7)/1.1 var(--body);font-variant-numeric:tabular-nums}
+.link{min-height:44px;color:var(--ink-dim);font-weight:600;font-size:var(--fs-3);text-decoration:underline;text-underline-offset:3px}
+.co-acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 16px}
 .duo{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 16px;font-weight:650}
-.pb{background:var(--card);box-shadow:0 0 0 2px var(--ruby)}
-.pb h2{font:750 18px/1.2 var(--body);margin-bottom:4px;color:var(--ruby)}
+.pb{background:var(--card);box-shadow:0 0 0 1px var(--rule)}
+.pb h2{font:700 var(--fs-6)/1.2 var(--body);margin-bottom:4px}
 .pb-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:6px 0}
 .pb-row .n-go{flex:none}
-.co-pay{position:sticky;top:0;min-height:calc(100vh - 112px);display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:18px;background:var(--green);color:var(--on-green)}
+.co-pay{position:sticky;top:0;display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:var(--r-2);background:var(--green);color:var(--on-green)}
 .co-pay h2{font:800 semi-expanded clamp(32px,3.4vw,44px)/1 var(--body);font-variant-numeric:tabular-nums}
 .co-pay h2 span{color:var(--mustard)}
 .co-pay .tabs{margin:0}
 .co-pay .tab{background:var(--green-rise);color:var(--on-green-dim)}
-.co-pay .tab[aria-selected=true]{background:var(--on-green);color:var(--ink)}
+.co-pay .tab[aria-pressed=true]{background:var(--on-green);color:var(--ink)}
 .co-pay .pill{align-self:flex-start}
-.qr{display:grid;place-items:center;aspect-ratio:1;max-width:240px;width:100%;margin:2px auto;padding:24px;border-radius:14px;border:3px dashed var(--ink);text-align:center;font-weight:650;line-height:1.3;color:var(--ink);background:var(--card)}
+.qr{display:grid;place-items:center;aspect-ratio:1;max-width:240px;width:100%;margin:2px auto;padding:24px;border-radius:var(--r-1);border:3px dashed var(--ink);text-align:center;font-weight:650;line-height:1.3;color:var(--ink);background:var(--card)}
+.co-act{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.co-act .pay{align-self:stretch}
+.co-bar{display:none}
+.co-tot{display:flex;flex-direction:column;gap:2px;font-size:var(--fs-2);font-weight:650;line-height:1.2;color:var(--ink-dim)}
+.co-tot b{font:700 semi-expanded var(--fs-7)/1.1 var(--body);font-variant-numeric:tabular-nums;color:var(--ink)}
+.oops{padding:10px 14px;border-radius:var(--r-1);background:var(--card);color:var(--ruby);font-weight:650}
+.wait{display:flex;align-items:center;gap:10px;font-weight:650}
+.wait::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--mustard)}
+.pay[aria-disabled=true]{opacity:.6}
 
 /* ---------- order placed ---------- */
 .done{min-height:100%;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:stretch}
-.d-num{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:clamp(24px,4vw,48px);border-radius:28px;background:var(--green);color:var(--on-green);outline:2px solid var(--mustard);outline-offset:-14px}
+.d-num{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:clamp(24px,4vw,48px);border-radius:var(--r-3);background:var(--green);color:var(--on-green);outline:2px solid var(--mustard);outline-offset:-14px}
 .d-num h1{font:400 clamp(56px,13cqw,190px)/.9 var(--display);font-variant-numeric:tabular-nums;color:var(--mustard)}
-.d-k{font-weight:650;font-size:20px}
+.d-k{font-weight:650;font-size:var(--fs-7)}
 .d-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:14px}
-.d-l{font-size:22px;line-height:1.4;max-width:34ch}
+.d-l{font-size:var(--fs-7);line-height:1.4;max-width:34ch}
 .done .pay{width:auto}
+.d-list{display:flex;flex-direction:column;gap:10px;width:100%;max-width:34rem}
+.d-list li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.d-list .mini{--m:14px}
+.d-list b{display:block;font-weight:700}
+.d-list i{font-style:normal;font-size:var(--fs-3);line-height:1.35;color:var(--ink-dim)}
 
 /* ---------- start screen ---------- */
 .start{position:fixed;inset:0;z-index:20;overflow-y:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(20px,4vw,56px);padding:clamp(20px,4vw,56px);background:var(--ivory)}
 .s-copy{display:flex;flex-direction:column;align-items:flex-start;gap:18px}
 .start h1{font:400 clamp(44px,6.1vw,96px)/.98 var(--display);text-wrap:balance}
 .s-sub{font-size:clamp(17px,1.6vw,21px);color:var(--ink-dim);max-width:34ch}
-.now{display:inline-flex;align-items:center;flex-wrap:wrap;gap:8px 18px;padding:14px 20px;border-radius:14px}
+/* a caption for the plate beside it, not a button: outlined, and one size for every journey so nothing under it moves */
+.now{display:flex;align-items:center;align-content:center;flex-wrap:wrap;gap:8px 18px;width:min(100%,30rem);min-height:7.25rem;padding:14px 20px;border-radius:var(--r-1);box-shadow:inset 0 0 0 1.5px var(--rule)}
 .now>span{display:flex;flex-direction:column;gap:3px}
-.now b{font:400 28px/1.05 var(--display)}
-.now i{font-style:normal;font-weight:600;font-size:16px}
-.now strong{font:800 semi-expanded 34px/1 var(--body);font-variant-numeric:tabular-nums}
+.now b{font:400 var(--fs-9)/1.05 var(--display)}
+.now i{font-style:normal;font-weight:600;font-size:var(--fs-4)}
+.now strong{font:800 semi-expanded var(--fs-10)/1 var(--body);font-variant-numeric:tabular-nums}
 .s-go{display:flex;gap:12px;flex-wrap:wrap}
-.s-go button{min-height:84px;padding:0 44px;border-radius:18px;font:700 24px/1 var(--body);transition:transform .12s}
+.s-go button{min-height:84px;padding:0 44px;border-radius:var(--r-2);font:700 var(--fs-8)/1 var(--body);transition:transform .12s}
 .s-go button:active{transform:scale(.97)}
 .s-go button+button{color:var(--green);box-shadow:inset 0 0 0 1.5px var(--green)}
-.s-stage{--wmax:760px;--hmax:680px;container-type:size;align-self:stretch;overflow:hidden;display:grid;align-items:center;border-radius:28px;background:var(--green);outline:2px solid var(--mustard);outline-offset:-14px}
+.s-help{max-width:44ch;font-size:var(--fs-3);color:var(--ink-dim)}
+.s-stage{--wmax:760px;--hmax:680px;container-type:size;align-self:stretch;overflow:hidden;display:grid;align-items:center;border-radius:var(--r-3);background:var(--green);outline:2px solid var(--mustard);outline-offset:-14px}
 .s-stage .stage{--h:min(74cqw,92cqh,var(--hmax))}
 .s-stage .rig{--W:min(78cqw,var(--wmax),var(--h) * 1.5);left:47%;top:calc(var(--h) * .54)}
 
 .still{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(11,31,23,.6)}
-.still>div{display:flex;flex-direction:column;gap:14px;max-width:420px;padding:28px;border-radius:20px;background:var(--card)}
-.still h2{font:400 34px/1.05 var(--display)}
+.still>div{display:flex;flex-direction:column;gap:14px;max-width:420px;padding:28px;border-radius:var(--r-2);background:var(--card)}
+.still h2{font:400 var(--fs-10)/1.05 var(--display)}
 .still .link{align-self:flex-start}
 
-::view-transition-old(menu),::view-transition-new(menu){animation-duration:.22s}
-::view-transition-group(hero){animation-duration:.34s;animation-timing-function:cubic-bezier(.3,.7,.2,1)}
+/* A move between screens: the new one rises into place, and a journey opens out from the tile that was tapped.
+   It plays on the real elements, so every control can be tapped from the first frame. */
+.menu.in>*{animation:arrive .2s cubic-bezier(.16,1,.3,1) backwards}
+.menu.in .hero{transform-origin:var(--ox,50%) var(--oy,50%);animation:open .28s cubic-bezier(.16,1,.3,1) backwards}
+@keyframes arrive{from{opacity:0;transform:translateY(10px)}}
+@keyframes open{from{opacity:0;transform:scale(.94)}}
+
+/* ---------- one line of feedback, with Undo when something was taken away ---------- */
+.toast{position:fixed;z-index:6;left:24px;bottom:24px;display:flex;align-items:center;gap:4px 12px;max-width:min(34rem,calc(100vw - 48px));padding:4px 6px 4px 18px;border-radius:var(--pill);background:var(--ink);color:var(--ivory);font-weight:600;line-height:1.25;box-shadow:0 10px 28px rgba(11,31,23,.28)}
+.toast span{padding:10px 0}
+.toast button{flex:none;min-height:44px;padding:0 16px;border-radius:var(--pill);font-weight:700;color:var(--mustard)}
 
 .scrim,.peek{display:none}
 
@@ -348,6 +417,7 @@ ul{list-style:none}
   .wall{--cols:3}
   .mode{min-height:44px;padding:0 14px}
   .mode span{display:none}
+  .mode::after{content:"";width:8px;height:8px;margin:-4px 4px 0 0;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg)}   /* the word "Change" gives way to a chevron, so it still reads as a control */
 }
 @container (max-width:620px){
   .hero,.ctas{grid-template-columns:minmax(0,1fr)}
@@ -367,10 +437,10 @@ ul{list-style:none}
 @container (max-width:430px){   /* a dish keeps the full width for its words; the price and the add button take a row of their own */
   .dish{grid-template-columns:auto minmax(0,1fr);gap:8px 12px}
   .dish:not(.sm) .slot{width:54px;height:54px}
-  .dish .d-buy{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between}
-  .brand{font-size:20px;gap:8px}
+  .dish.sm .d-buy{grid-column:2;min-width:0}
+  .brand{font-size:var(--fs-7);gap:8px}
   .glyph{width:32px;height:16px}
-  .mode{padding:0 12px;font-size:15px}
+  .mode{padding:0 12px;font-size:var(--fs-3)}
 }
 @container (max-width:300px){
   .tile{padding:12px 12px 13px}
@@ -378,9 +448,17 @@ ul{list-style:none}
   .glyph{display:none}
 }
 @container (max-width:240px){.wall{--cols:1}}
-@media (max-width:1000px){
+@media (max-width:1000px){   /* one column: the order, then how to pay. The total and the confirm button stay pinned to the bottom edge. */
   .co{grid-template-columns:minmax(0,1fr)}
-  .co-pay{position:static;min-height:0}
+  .co-pay{position:static}
+  .co-act>.pay,.co-act>.wait{display:none}
+  .co-bar{display:flex;align-items:center;gap:14px;position:sticky;bottom:0;z-index:3;margin:0 -24px -24px;padding:10px 24px calc(10px + env(safe-area-inset-bottom,0px));background:var(--ivory);box-shadow:0 -1px 0 var(--rule)}
+  .co-bar .pay{flex:1;width:auto;min-height:56px}
+  .co-bar .wait{flex:1}
+}
+@media (max-height:640px) and (min-height:521px) and (min-width:761px){   /* a short wide screen: the plate gives up height so the order list keeps some */
+  .side .stage{--hmax:24vh}
+  .p-foot .pay{min-height:52px}
 }
 /* ---------- start screen on phones and upright screens: the plate on top, the words and the buttons under it ---------- */
 @media (max-width:760px) and (min-height:521px),(max-aspect-ratio:4/5){
@@ -400,40 +478,47 @@ ul{list-style:none}
   .menu>*{width:100%}
   .home{flex:1}
   .lead{margin-bottom:10px}
-  .courses{position:sticky;top:0;z-index:2;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 6px;padding:8px 16px;background:var(--ivory)}
-  .courses .tab{flex:none;padding:0 16px}
-  .grid2{scroll-margin-top:66px}
-  .side{order:1;position:sticky;bottom:0;z-index:5;max-height:calc(100vh - 44px);max-height:calc(100dvh - 44px);border-top:2px solid var(--mustard);border-radius:18px 18px 0 0}
+  .courses{flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 6px;padding:8px 16px}
+  .courses.more{mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}   /* a faded edge while there are more tabs to the right */
+  .courses .tab{flex:none;padding:0 13px;font-size:var(--fs-4)}
+  .side{order:1;position:sticky;bottom:0;z-index:5;max-height:calc(100vh - 44px);max-height:calc(100dvh - 44px);border-top:2px solid var(--mustard);border-radius:var(--r-2) var(--r-2) 0 0;overscroll-behavior:contain}
   .side.empty{display:none}
-  .side:not(.open) :is(.p-head,.stagewrap,.lines,.sum){display:none}
+  .side:not(.open) :is(.p-head,.stagewrap,.lines,.sum,.p-links,.hint){display:none}
   .side:not(.open) .p-mid{flex:none;overflow:visible;padding:0 12px}
-  .side:not(.open) .nudge{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;margin-top:10px;padding:8px 12px;font-size:14.5px}
-  .side:not(.open) .nudge p{flex:1 1 240px}
-  .side:not(.open) .n-btns{margin:0}
+  .side:not(.open) .nudge{display:flex;align-items:center;gap:10px;margin-top:8px;padding:6px 6px 6px 12px;font-size:var(--fs-2);line-height:1.25}   /* docked: one quiet line with its two answers */
+  .side:not(.open) .nudge p{flex:1;min-width:0}
+  .side:not(.open) :is(.n-why,.n-amt){display:none}
+  .side:not(.open) .n-btns{flex:none;flex-wrap:nowrap;gap:0 2px;margin:0}
+  .side:not(.open) .n-go{padding:0 14px}
+  html.sheet,html.sheet body{overflow:hidden}   /* the page behind an open sheet does not scroll */
+  .toast{left:12px;right:12px;bottom:calc(var(--dock,0px) + 10px);max-width:none}
+  html.sheet .toast{top:4px;bottom:auto}
   .side.open{animation:sheet .22s ease-out}
   .side.open+.scrim{display:block;position:fixed;inset:0;z-index:4;background:rgba(11,31,23,.55);touch-action:none}
   .side.open .peek,.sum.all,.sum:has(+.pay) .amt{display:none}   /* with one plate its price is the total, which the Pay button already shows */
   .side.open .p-mid{overscroll-behavior:contain}
-  .side.open .nudge{order:1}   /* in the sheet the dishes come first, the offer after them */
   .side .stage{--hmax:min(260px,28vh)}
-  .p-head{padding:12px 16px 0}
-  .p-head h2{order:-2;flex:1 0 calc(100% - 96px);font-size:22px}   /* the title and Close share the first row, the plate chips take the next */
+  .p-head{flex-wrap:wrap;padding:12px 16px 0}
+  .chips{flex:1 1 100%}
+  .p-head h2{order:-2;flex:1 0 calc(100% - 96px);font-size:var(--fs-7)}   /* the title and Close share the first row, the plate chips take the next */
   .more-btn{display:block;order:-1}
   .p-mid{padding:0 16px 6px}
   .p-foot{flex-flow:row wrap;align-items:center;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:0}   /* on the narrowest phones Pay drops to a row of its own */
   .peek{flex:1 1 132px;display:flex;align-items:center;gap:8px;min-width:0;min-height:48px;text-align:left}
+  .chev{display:block;flex:none;width:9px;height:9px;margin:5px 4px 0;border-left:2.5px solid;border-top:2.5px solid;transform:rotate(45deg)}   /* the docked plate opens upward */
   .peek .mini{--m:min(44px / (var(--un) * 1.2 + .4),40px / (var(--rows) * 2.4 + .4))}
   .peek>span{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
-  .peek b{font-weight:650;font-size:15px;line-height:1.2}
-  .peek .pill{font-size:12.5px}
+  .peek b{font-weight:650;font-size:var(--fs-3);line-height:1.2}
+  .peek .pill{font-size:var(--fs-1)}
   .sum{flex:1 1 132px;flex-wrap:wrap;gap:2px 12px}
-  .tier{font-size:16px}
-  .amt{font-size:20px}
-  .p-foot .pay{flex:1 0 auto;width:auto;min-height:52px;padding:0 18px;font-size:18px}
-  .now{padding:10px 14px}
-  .now b{font-size:22px}
-  .now strong{font-size:26px}
-  .s-go button{min-height:64px;font-size:20px}
+  .tier{font-size:var(--fs-4)}
+  .amt{font-size:var(--fs-7)}
+  .p-foot .pay{flex:1 0 auto;width:auto;min-height:52px;padding:0 18px;font-size:var(--fs-6)}
+  .now{min-height:6.5rem;padding:10px 14px}
+  .co-bar{margin:0 -16px -24px;padding-inline:16px}
+  .now b{font-size:var(--fs-7)}
+  .now strong{font-size:var(--fs-9)}
+  .s-go button{min-height:64px;font-size:var(--fs-7)}
 }
 @keyframes sheet{from{transform:translateY(28px);opacity:.5}}
 @media (max-width:760px) and (max-height:620px){   /* a short phone with the browser's own bars showing: both start buttons stay in view */
@@ -442,7 +527,6 @@ ul{list-style:none}
   .s-sub{display:none}
 }
 @media (max-height:520px){   /* a phone on its side */
-  .side:not(.open) .n-why{display:none}
   .start{gap:16px;padding:14px 20px}
   .s-copy{gap:10px}
   .start h1{font-size:clamp(28px,9vh,44px)}
@@ -462,15 +546,24 @@ ul{list-style:none}
   .side.open .stage{--h:min(60cqw,100vh - 200px)}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (forced-colors:active){   /* high-contrast themes: shapes and states become real borders; the plate and the food keep their own colours */
+  button,.qty,.toast{border:1px solid ButtonText}
+  .dish,.tile,.hero,.co-plate,.pb,.rel,.nudge,.now,.still>div{border:1px solid CanvasText}
+  [aria-pressed=true],[aria-current=page]{border:3px solid Highlight}
+  .x::before,.x::after{background:ButtonText}
+  .stage,.mini,.slot,.chef svg,.glyph{forced-color-adjust:none}
+}
 </style>
 </head>
 <body>
 <div class="app" id="app">
   <header class="bar" id="bar"></header>
+  <main class="menu" id="menu"></main>
   <aside class="side" id="side" aria-label="Your plate"></aside>
   <div class="scrim" data-a="more"></div>
-  <main class="menu" id="menu"></main>
+  <div class="toast" id="toast" hidden><span id="toast-t"></span><button data-a="undo">Undo</button></div>
 </div>
+<p class="sr" id="say" role="status"></p>
 
 <div class="start" id="start">
   <div class="s-copy">
@@ -482,15 +575,16 @@ ul{list-style:none}
       <button class="gilt" data-a="start" data-m="in">Eat here</button>
       <button data-a="start" data-m="out">Take away</button>
     </div>
+    <p class="s-help">Allergies or dietary needs? Please ask at the counter before you order.</p>
   </div>
   <div class="stagewrap s-stage"><div class="stage" id="s-tray" aria-hidden="true" style="--n:2"></div></div>
 </div>
 
-<div class="still" id="still" hidden>
-  <div role="alertdialog" aria-labelledby="still-h">
+<div class="still" id="still" hidden data-a="awake">
+  <div role="alertdialog" aria-modal="true" aria-labelledby="still-h" aria-describedby="still-p">
     <h2 id="still-h">Still there?</h2>
-    <p>This order clears in <b id="still-n">15</b> seconds.</p>
-    <button class="pay gilt" data-a="awake">Keep ordering</button>
+    <p id="still-p"></p>
+    <button class="pay gilt" data-a="awake">Keep my order</button>
     <button class="link" data-a="reset">Start over</button>
   </div>
 </div>
@@ -505,7 +599,10 @@ ul{list-style:none}
 const DEMO = true;   // shows "mark as paid" and the order stats until a payment provider is wired in
 const RATE = {journey: .11, world: .08, trio: .07, duo: .14};   // ponytail: flat discount rates; switch to per-combo prices if margins differ by country
 const BAND = 6;      // section units in one row of a plate. A full-size plate is 4 (sandwich 2, four small sections 2). Past 6 the plate grows another row; it never turns a dish away.
-const IDLE_MS = 75000;
+const IDLE_MS = 75000;       // an untouched order on the menu
+const IDLE_PAY_MS = 240000;  // an untouched order on the pay screen: paying in another app takes longer than choosing
+const WARN_S = 30;           // seconds of warning before an idle order clears
+const DONE_S = 45;           // seconds the order number stays up; any touch or key starts the count again
 const DIET = {};     // dish id -> 'veg' | 'nonveg' (egg counts as nonveg). Left empty on purpose: fill it from the kitchen's recipes, never by guessing.
 const PHOTO = {};    // dish id -> image URL or data URI. A dish without one shows its drawn token instead.
 
@@ -622,6 +719,7 @@ for (const m of MENU) {
 /* ---------- pricing and plate layout (pure functions, no DOM) ---------- */
 const nine = x => Math.round((x - 9) / 10) * 10 + 9;          // nearest price ending in 9
 const sum = a => a.reduce((s, x) => s + x, 0);
+const plural = (n, one, many = one + 's') => n + ' ' + (n === 1 ? one : many);
 const ids = (m, cs = COURSES) => cs.map(c => m.items[c].id);
 
 // A plate is a list of dish ids, any number per course. Bundle it into the best deals:
@@ -649,7 +747,7 @@ function totals(plates = S.plates) {
 for (const m of MENU) { m.full = priceOf(ids(m)); m.trio = priceOf(ids(m, TRIO)); }
 const label = pr => {
   const parts = Object.keys(TIER).map(t => [t, pr.sets.filter(s => s.tier === t).length]).filter(x => x[1]).map(([t, n]) => n > 1 ? `${n} ${TIER[t]}s` : TIER[t]);
-  return parts.length ? parts.join(' + ') + (pr.loose.length ? ` + ${pr.loose.length} more` : '') : pr.n === 1 ? '1 dish' : pr.n + ' dishes';
+  return parts.length ? parts.join(' + ') + (pr.loose.length ? ` + ${plural(pr.loose.length, 'dish', 'dishes')}` : '') : pr.n === 1 ? '1 dish' : pr.n + ' dishes';
 };
 
 // The part of a plate that is not yet a five-course set, one dish per course. Suggestions and empty sections come from it.
@@ -682,46 +780,58 @@ function sections(list, ghost = []) {
 }
 function ghostsOf(list) {
   if (!list.length) return COURSES;
+  if (priceOf(list).sets.some(s => s.items.length === 5)) return [];   // a plate that already holds a full set asks for nothing more
   const p = open(list);
   return Object.keys(p).length ? COURSES.filter(c => !p[c]) : [];
 }
 
-// The one in-flow suggestion: the cheapest step up to the next deal for this plate.
-function nudge(pl) {
+// The one in-flow suggestion: the cheapest step up to the next deal for plate i of the order.
+// It names the deal the step creates (the tier that gains a set) and quotes what the whole order goes up by.
+function nudge(pl, i) {
   const p = open(pl.items), n = Object.keys(p).length;
   if (pl.quiet || !n) return null;
   const miss = COURSES.filter(c => !p[c]);
   const want = n === 4 ? miss : !p.sandwich ? [] : TRIO.every(c => p[c]) ? miss : miss.filter(c => TRIO.includes(c));
-  const add = want.map(c => suggest(p, c)), after = [...pl.items, ...add.map(i => i.id)];
+  const add = want.map(c => suggest(p, c)), more = add.map(x => x.id);
   if (!add.length) return null;
-  const then = priceOf(after), tier = then.sets.find(s => s.items.includes(add[0]))?.tier;
-  return tier ? {add, tier, cost: then.price - priceOf(pl.items).price, worth: sum(add.map(i => i.price))} : null;
+  const now = priceOf(pl.items), then = priceOf([...pl.items, ...more]), sets = (pr, t) => pr.sets.filter(s => s.tier === t).length;
+  const tier = Object.keys(TIER).find(t => sets(then, t) > sets(now, t));
+  return tier ? {add, tier, cost: delta(i, more), worth: sum(add.map(x => x.price))} : null;
 }
 
 /* ---------- state ---------- */
 const init = no => ({started: false, mode: 'in', view: 'home', cid: null, course: 'sandwich', plates: [{items: []}], at: 0,
-  pay: 'upi', b: true, open: false, no, t0: 0, taps: 0, shown: [], taken: 0, receipt: null});
-let S = init(41), fresh = new Set(), rolled = {}, shown = '', hold = 0, cycle, idleT, stillT, autoT;
+  pay: 'upi', paying: '', skip: [], open: false, no, t0: 0, taps: 0, shown: [], taken: 0, receipt: null});
+let S = init(41), fresh = new Set(), rolled = {}, lastAt = {}, drawn = '', toHead = 0, undoS = null, asked = null, stillIdle = false, stillN = 0, autoN = DONE_S, doneAt = 0, cycle, idleT, stillT, autoT, toastT, arriveT;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PHONE = matchMedia('(max-width:760px),(max-height:520px)');   // the layout where the plate docks to the bottom edge and opens as a sheet
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const inr = n => '₹' + n.toLocaleString('en-IN');
 const GLYPH = '<svg class="glyph" viewBox="0 0 40 20" aria-hidden="true"><use href="#tray"/></svg>';
 const seen = k => { if (!S.shown.includes(k)) S.shown.push(k); };
 const live = () => S.plates.map((pl, i) => ({pl, i, pr: priceOf(pl.items)})).filter(x => x.pr.n);
+// Storage can be missing or blocked (a sandboxed frame, private browsing); everything works without it.
+const mem = (kind, k, v) => { try { const s = window[kind]; return v === undefined ? s.getItem(k) : v === null ? s.removeItem(k) : s.setItem(k, v); } catch { return null; } };
 
 // Single dishes always go on the active plate, which grows a section for each. A combo (own) takes a plate of its own
 // unless the active plate is empty, so combos stack. Neither plates nor sections are capped.
-function add(list, own) {
+// A combo says where it went and can be taken back; a single dish is only spoken, because the plate shows it.
+function add(list, own, note) {
   let i = S.at;
+  const before = snap();
   if (own && S.plates[i].items.length) { i = S.plates.findIndex(pl => !pl.items.length); if (i < 0) i = S.plates.push({items: []}) - 1; }
   const at = S.plates[i].items.length;
   S.plates[i].items.push(...list);
   S.at = i;
   fresh = new Set(list.map((_, j) => at + j));
   render();
+  if (note) toast(note + (S.plates.length > 1 ? ` to Plate ${i + 1}` : ''), before);
+  else say(`${list.map(id => ITEM[id].name).join(' and ')} added. ${inr(totals().price)} to pay.`);
 }
-function submitOrder(order) { console.log('order', order); }   // the one hand-off point: send the order to the kitchen printer or backend here
+// The one hand-off point: send the order to the kitchen printer or backend here. It may be async and may return {no} with the order number;
+// if it throws, the customer is told and can try again.
+function submitOrder(order) { console.log('order', order); }
 
 /* ---------- drawing: food tokens and the plate ---------- */
 const STEAM = '<span class="steam up" style="--z:12"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i></span>';
@@ -779,125 +889,153 @@ function chef(act, col, text) {
 const mark = it => DIET[it.id] ? `<span class="diet ${DIET[it.id]}" role="img" aria-label="${DIET[it.id] === 'veg' ? 'Vegetarian' : 'Non-vegetarian'}"></span>` : '';
 
 /* ---------- views ---------- */
+// Every offer quotes what the whole order changes by, so the number on a button is the number Pay moves by (the Duo saving included).
+const delta = (i, extra) => totals(S.plates.map((pl, k) => k === i ? {items: [...pl.items, ...extra]} : pl)).price - totals().price;
+const plateCost = list => totals([...S.plates, {items: list}]).price - totals().price;
+const costTag = c => c > 0 ? '+ ' + inr(c) : c ? inr(-c) + ' less' : 'no extra cost';
+const addFor = c => c > 0 ? 'Add for ' + inr(c) : c ? `Add, pay ${inr(-c)} less` : 'Add at no extra cost';
+const grouped = list => { const m = new Map(); list.forEach(id => m.set(id, (m.get(id) || 0) + 1)); return [...m].map(([id, n]) => (n > 1 ? n + ' × ' : '') + esc(ITEM[id].name)).join(', '); };
+const has = (m, tier) => live().flatMap(x => x.pr.sets).filter(s => s.tier === tier && s.items.every(i => i.home === m)).length;
+
 function bar() {
   const brand = `<button class="brand" data-a="home">${GLYPH}<span>Umami Journeys</span></button>`;
   if (S.view === 'done') return brand;
   if (S.view === 'checkout') return brand + '<button class="back" data-a="home">Back to the menu</button>';
-  return brand + `<nav class="seg" aria-label="Browse"><button data-a="home" aria-pressed="${S.view !== 'dishes'}">Journeys</button><button data-a="dishes" aria-pressed="${S.view === 'dishes'}">All dishes</button></nav>
+  return brand + `<nav class="seg" aria-label="Browse"><button data-a="home"${S.view !== 'dishes' ? ' aria-current="page"' : ''}>Journeys</button><button data-a="dishes"${S.view === 'dishes' ? ' aria-current="page"' : ''}>All dishes</button></nav>
     <button class="mode" data-a="mode" aria-label="${S.mode === 'in' ? 'Eating here. Change to take away' : 'Taking away. Change to eating here'}"><b>${S.mode === 'in' ? 'Eating here' : 'Taking away'}</b><span>Change</span></button>`;
 }
-const slot = it => `<span class="slot">${PHOTO[it.id] ? `<img src="${esc(PHOTO[it.id])}" alt="">` : token(it, {flat: 1})}</span>`;
+// A photo sits over the drawn dish, so a photo that fails to load leaves the drawing in its place.
+const slot = it => `<span class="slot">${token(it, {flat: 1})}${PHOTO[it.id] ? `<img src="${esc(PHOTO[it.id])}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</span>`;
 const onPlate = id => S.plates[S.at].items.filter(x => x === id).length;
-// Dishes that are not on the plate yet come first, dearest first. The ones already on it drop to the end of the list.
-const ranked = list => [...list].sort((a, b) => !!onPlate(a.id) - !!onPlate(b.id) || b.price - a.price);   // a.price - b.price would put the cheapest first
+// A dish keeps its place in the list. Once it is on the plate its Add button becomes a counter, in the same spot.
 function dish(it, chip, sm) {
-  const n = onPlate(it.id);
+  const n = onPlate(it.id), name = esc(it.name);
   return `<article class="dish${sm ? ' sm' : ''}${n ? ' on' : ''}" data-d="${it.id}">
     ${slot(it)}
-    <div><h3>${mark(it)}${esc(it.name)}</h3><p><span class="chip">${chip}</span>${esc(it.desc)}${n ? ` <span class="pill mine">${n > 1 ? n + ' on your plate' : 'On your plate'}</span>` : ''}</p></div>
-    <div class="d-buy"><b class="price">${inr(it.price)}</b><button class="add" data-a="add" data-id="${it.id}" aria-label="Add ${esc(it.name)}">${sm ? '+' : 'Add'}</button></div></article>`;
+    <div><h3>${mark(it)}${name}</h3><p><span class="chip">${chip}</span>${esc(it.desc)}</p></div>
+    <div class="d-buy"><b class="price">${inr(it.price)}</b>${n
+      ? `<span class="qty" role="group" aria-label="${name} on your plate"><button data-a="less" data-id="${it.id}" aria-label="Remove one ${name}">−</button><b>${n}</b><button data-a="add" data-id="${it.id}" aria-label="Add another ${name}">+</button></span>`
+      : `<button class="add" data-a="add" data-id="${it.id}" aria-label="Add ${name}">${sm ? '+' : 'Add'}</button>`}</div></article>`;
 }
 // Up to three related dishes that are not on the plate: first what finishes the plate's own country, then extras from neighbouring kitchens.
+// A country page leaves out its own dishes, which are listed right there.
 function related(pl) {
-  const list = pl.items, out = [];
+  const list = pl.items, out = [], at = S.plates.indexOf(pl);
   if (!list.length) return out;
   const p = open(list), home = homeOf(p) || ITEM[list.find(id => ITEM[id].course === 'sandwich') || list[0]].home;
-  const skip = new Set([...list, ...(nudge(pl)?.add || []).map(i => i.id)].map(id => ITEM[id].name));
-  const push = it => { if (out.length < 3 && !skip.has(it.name)) { skip.add(it.name); out.push(it); } };
+  const skip = new Set([...list, ...(nudge(pl, at)?.add || []).map(i => i.id)].map(id => ITEM[id].name)), here = S.view === 'country' ? S.cid : '';
+  const push = it => { if (out.length < 3 && !skip.has(it.name) && it.home.id !== here) { skip.add(it.name); out.push(it); } };
   if (Object.keys(p).length) COURSES.forEach(c => { if (!p[c]) push(home.items[c]); });
   for (const n of NEAR[home.id]) for (const c of ['dip', 'dessert', 'crispy', 'drink']) push(BY[n].items[c]);
-  const now = priceOf(list).price;
-  return out.map(it => { const cost = priceOf([...list, it.id]).price - now; return {it, cost, save: it.price - cost}; });
+  return out.map(it => { const cost = delta(at, [it.id]); return {it, cost, save: it.price - cost}; });
 }
 function upsell() {
   const r = related(S.plates[S.at]);
   if (!r.length) return '';
   seen('R');
-  return `<div class="rel-box"><h2>Goes with your plate</h2><div class="rels">${r.map(x => `<button class="rel" data-a="add" data-id="${x.it.id}" data-rel="1" aria-label="Add ${esc(x.it.name)} for ${inr(x.cost)}">
+  return `<div class="rel-box"><h2>Goes with your plate</h2><div class="rels">${r.map(x => `<button class="rel" data-a="add" data-id="${x.it.id}" data-rel="1"><span class="sr">Add </span>
     ${slot(x.it)}<span class="r-t"><b>${esc(x.it.name)}</b><i>${LABEL[x.it.course]} from ${x.it.home.country}</i></span>
-    <span class="r-buy"><span class="pill">+ ${inr(x.cost)}</span>${x.save > 0 ? `<em class="pill hot">save ${inr(x.save)}</em>` : ''}</span></button>`).join('')}</div></div>`;
+    <span class="r-buy"><span class="pill">${costTag(x.cost)}</span>${x.save > 0 && x.cost > 0 ? `<em class="pill hot">save ${inr(x.save)}</em>` : ''}</span></button>`).join('')}</div></div>`;
+}
+// A combo button: what it adds to the order right now, and how many of it the order already holds.
+function combo(m, kind, list, sub) {
+  const n = has(m, kind), cost = plateCost(list), save = sum(list.map(id => ITEM[id].price)) - cost;
+  return `<button class="cta ${kind === 'journey' ? 'gilt' : 'alt'}" data-a="${kind}" data-id="${m.id}"><span>${n ? 'Add another ' : 'Add the '}${TIER[kind]}</span><b>${inr(cost)}</b><em class="pill hot">save ${inr(save)}</em>${n ? `<em class="pill on">${n} on your order</em>` : ''}<small>${sub}</small></button>`;
 }
 const VIEW = {
-  home: () => `<section class="home"><div class="lead"><h1>Choose a journey</h1><p>Five courses from one country on one plate, for about ${Math.round(RATE.journey * 100)}% less than ordering them one by one.</p></div>${upsell()}
-    <div class="wall">${MENU.map(m => `<button class="tile" data-a="go" data-id="${m.id}"${m.id === S.cid ? ' style="view-transition-name:hero"' : ''}>
+  home: () => `<section class="home"><div class="lead"><h1 tabindex="-1">Choose a journey</h1><p>Five courses from one country on one plate, for about ${Math.round(RATE.journey * 100)}% less than ordering them one by one.</p></div>
+    <div class="wall">${MENU.map(m => `<button class="tile" data-a="go" data-id="${m.id}">
       <span class="t-top">${mini(ids(m))}<span class="t-country">${m.country}</span></span><span class="t-title">${esc(m.title)}</span>
       <span class="t-price"><b>${inr(m.full.price)}</b><em class="pill hot">save ${inr(m.full.save)}</em></span></button>`).join('')}
-    <button class="tile lucky gilt" data-a="lucky"><span class="t-country">Can't decide?</span><span class="t-title">Surprise me</span><span class="t-price">We pick a journey and fill your plate.</span></button></div></section>`,
+    <button class="tile lucky gilt" data-a="lucky"><span class="t-country">Can't decide?</span><span class="t-title">Surprise me</span><span class="t-price">We pick a journey and fill your plate.</span></button></div>${upsell()}</section>`,
 
   country: () => { const m = BY[S.cid];
     return `<section class="country"><button class="back" data-a="home">All journeys</button>
-      <div class="hero"><div class="h-copy"><p class="c-country">${m.country}</p><h1 class="c-title">${esc(m.title)}</h1><p class="c-story">${esc(m.story)}</p></div>
+      <div class="hero"><div class="h-copy"><p class="c-country">${m.country}</p><h1 class="c-title" tabindex="-1">${esc(m.title)}</h1><p class="c-story">${esc(m.story)}</p></div>
         <div class="h-plate"><div class="kitchen">${m.prep.map(x => chef(...x)).join('')}</div>${mini(ids(m))}<p>${COURSES.map(c => esc(m.items[c].name)).join(', ')}</p></div>
-        <div class="ctas"><button class="cta gilt" data-a="journey" data-id="${m.id}"><span>Add the Full Journey</span><b>${inr(m.full.price)}</b><em class="pill hot">save ${inr(m.full.save)}</em><small>All five courses on one plate</small></button>
-        <button class="cta alt" data-a="trio" data-id="${m.id}"><span>Add the Trio</span><b>${inr(m.trio.price)}</b><em class="pill hot">save ${inr(m.trio.save)}</em><small>Sandwich, side and drink</small></button></div></div>
-      ${upsell()}
-      <div class="rows"><h2>Or pick single dishes</h2><div class="singles">${ranked(COURSES.map(c => m.items[c])).map(it => dish(it, LABEL[it.course], 1)).join('')}</div></div></section>`; },
+        <div class="ctas">${combo(m, 'journey', ids(m), 'All five courses on one plate')}${combo(m, 'trio', ids(m, TRIO), 'Sandwich, side and drink')}</div></div>
+      <div class="rows"><h2>Or pick single dishes</h2><div class="singles">${COURSES.map(c => dish(m.items[c], LABEL[c], 1)).join('')}</div></div>
+      ${upsell()}</section>`; },
 
-  dishes: () => `<section><div class="lead"><h1>All dishes</h1><p>Mix countries and add as many of each as you like. Every five courses on a plate become a World Plate, about ${Math.round(RATE.world * 100)}% less.</p></div>${upsell()}
-    <div class="tabs courses" role="tablist">${COURSES.map(c => `<button class="tab" role="tab" data-a="course" data-c="${c}" aria-selected="${c === S.course}">${PLURAL[c]}</button>`).join('')}</div>
-    <div class="grid2">${ranked(MENU.map(m => m.items[S.course])).map(it => dish(it, it.home.country)).join('')}</div></section>`,
+  dishes: () => `<section><div class="lead"><h1 tabindex="-1">All dishes</h1><p>Mix countries and add as many of each as you like. Every five courses on a plate become a World Plate, about ${Math.round(RATE.world * 100)}% less.</p></div>
+    <div class="tabs courses" role="group" aria-label="Course">${COURSES.map(c => `<button class="tab" data-a="course" data-c="${c}" aria-pressed="${c === S.course}">${PLURAL[c]}</button>`).join('')}</div>
+    <h2 class="sr">${PLURAL[S.course]}</h2>
+    <div class="grid2">${MENU.map(m => dish(m.items[S.course], m.country)).join('')}</div>${upsell()}</section>`,
 
   checkout: () => { const t = totals(), B = beforePay(), M = {upi: 'UPI', card: 'Card', counter: 'At the counter'};
+    const busy = S.paying === 'sending', failed = S.paying === 'failed', can = S.pay === 'counter' || DEMO;
+    const pairs = Math.floor(live().flatMap(x => x.pr.sets).filter(s => s.tier === 'journey').length / 2);
     if (B.length) seen('B');
-    const demo = `<button class="pay gilt" data-a="paid">Demo: mark as paid</button><p class="hint">No payment provider is connected yet, so nothing is charged.</p>`;
+    // The one confirm button. It is drawn twice, in the pay panel on a wide screen and in the bar pinned to the bottom of a narrow one; only one shows.
+    const act = can ? `<button class="pay gilt" data-a="paid"${busy ? ' aria-disabled="true"' : ''}>${busy ? 'Sending your order…' : failed ? 'Try again' : S.pay === 'counter' ? 'Place order' : 'Demo: mark as paid'}</button>`
+      : `<p class="wait">Waiting for your payment of ${inr(t.price)}</p>`;
+    const oops = failed ? `<p class="oops" role="alert">We couldn't place your order. Please try again, or ask at the counter.</p>` : '';
+    const demo = DEMO && S.pay !== 'counter' ? '<p class="hint">No payment provider is connected yet, so nothing is charged.</p>' : '';
+    const other = can ? '' : '<button class="link" data-a="method" data-m="counter">Pay at the counter instead</button>';
     const panel = {
-      upi: `<div class="qr"><span>The UPI QR for ${inr(t.price)} shows here</span></div><p>Scan it with any UPI app. This screen moves on when the payment arrives.</p>${DEMO ? demo : ''}`,
-      card: `<p>Tap or insert your card on the reader next to this screen.</p>${DEMO ? demo : ''}`,
-      counter: `<p>Place the order now, then pay at the counter with your order number.</p><button class="pay gilt" data-a="paid">Place order</button>`
+      upi: `<div class="qr"><span>The UPI QR for ${inr(t.price)} shows here</span></div><p>Scan it with any UPI app. This screen moves on when the payment arrives.</p>`,
+      card: `<p>Tap or insert your card on the reader next to this screen.</p>`,
+      counter: `<p>Place the order now, then pay at the counter with your order number.</p>`
     }[S.pay];
-    return `<section class="co"><div class="co-order"><h1>Your order</h1>
+    return `<section class="co"><div class="co-order"><h1 tabindex="-1">Your order</h1>
       ${live().map((x, k) => `<article class="co-plate">${mini(x.pl.items)}
-        <div class="co-items"><h3>Plate ${k + 1}${x.pr.sets.length ? `<span class="pill on">${label(x.pr)}</span>` : ''}</h3><p>${x.pl.items.map(id => esc(ITEM[id].name)).join(', ')}</p></div>
-        <div class="co-price"><b>${inr(x.pr.price)}</b>${x.pr.save ? `<small class="pill hot">save ${inr(x.pr.save)}</small>` : ''}<button class="link" data-a="drop" data-i="${x.i}">Remove plate</button></div></article>`).join('')}
-      ${t.duo ? `<p class="duo"><span>Duo saving for two Full Journeys</span><b class="pill hot">−${inr(t.duo)}</b></p>` : ''}
-      ${B.length ? `<div class="pb"><h2>Before you pay</h2>${B.map(s => `<div class="pb-row"><p>${s.text}</p><button class="n-go" data-a="extra" data-i="${s.i}" data-ids="${s.ids}">${s.btn}</button></div>`).join('')}<button class="n-no" data-a="nob">No thanks</button></div>` : ''}
-      </div><aside class="co-pay"><p class="hint">${S.mode === 'in' ? 'Eating here' : 'Taking away'}, ${t.items} ${t.items === 1 ? 'dish' : 'dishes'} on ${t.plates} ${t.plates === 1 ? 'plate' : 'plates'}</p>
+        <div class="co-items"><h2>Plate ${k + 1}${x.pr.sets.length ? ` <span class="pill on">${label(x.pr)}</span>` : ''}</h2><p>${grouped(x.pl.items)}</p></div>
+        <div class="co-price"><b>${inr(x.pr.price)}</b>${x.pr.save ? `<small class="pill hot">save ${inr(x.pr.save)}</small>` : ''}<span class="co-acts"><button class="link" data-a="edit" data-i="${x.i}" aria-label="Edit plate ${k + 1}">Edit</button><button class="link" data-a="drop" data-i="${x.i}" aria-label="Remove plate ${k + 1}">Remove plate</button></span></div></article>`).join('')}
+      ${t.duo ? `<p class="duo"><span>Duo saving for ${pairs > 1 ? pairs * 2 : 'two'} Full Journeys</span><b class="pill hot">−${inr(t.duo)}</b></p>` : ''}
+      ${B.length ? `<div class="pb"><h2>Before you pay</h2>${B.map(s => `<div class="pb-row"><p>${s.text}</p><button class="n-go" data-a="extra" data-i="${s.i}" data-id="${s.key}" data-ids="${s.ids}">${addFor(s.cost)}</button></div>`).join('')}<button class="n-no" data-a="nob">No thanks</button></div>` : ''}
+      </div><aside class="co-pay" aria-label="Payment"><p class="hint">${S.mode === 'in' ? 'Eating here' : 'Taking away'}, ${plural(t.items, 'dish', 'dishes')}${S.mode === 'in' ? ` on ${plural(t.plates, 'plate')}` : ''} <button class="link" data-a="mode">Change</button></p>
       <h2>Pay <span>${inr(t.price)}</span></h2>${t.save ? `<span class="pill hot">You save ${inr(t.save)} on this order</span>` : ''}
-      <div class="tabs" role="tablist">${Object.keys(M).map(k => `<button class="tab" role="tab" data-a="method" data-m="${k}" aria-selected="${S.pay === k}">${M[k]}</button>`).join('')}</div>${panel}</aside></section>`; },
+      <div class="tabs" role="group" aria-label="How to pay">${Object.keys(M).map(k => `<button class="tab" data-a="method" data-m="${k}" aria-pressed="${S.pay === k}">${M[k]}</button>`).join('')}</div>${panel}
+      <div class="co-act">${oops}${act}${other}${demo}</div></aside>
+      <div class="co-bar"><span class="co-tot">${failed ? "Couldn't place your order" : 'Total'}<b>${inr(t.price)}</b></span>${act}</div></section>`; },
 
   done: () => { const r = S.receipt;
-    return `<section class="done"><div class="d-num"><p class="d-k">Your order number</p><h1>${String(r.no).padStart(3, '0')}</h1></div>
-      <div class="d-copy"><p class="d-l">${r.pay === 'counter' ? `Pay ${inr(r.total)} at the counter.` : DEMO ? `Demo payment of ${inr(r.total)}. Nothing was charged.` : `Paid ${inr(r.total)}.`} We'll call your number when ${r.mode === 'in' ? 'your plates are ready' : 'your order is packed'}.</p>
-      <button class="pay gilt" data-a="reset">Start a new order</button><p class="hint">A new order starts in <b id="auto">20</b> seconds.</p>
-      ${DEMO ? `<p class="hint">Demo stats: ${r.taps} taps and ${r.secs} seconds from start to order, ${r.shown} suggestions shown, ${r.taken} accepted.</p>` : ''}</div></section>`; }
+    return `<section class="done"><div class="d-num"><p class="d-k">Your order number</p><h1 tabindex="-1">${String(r.no).padStart(3, '0')}</h1></div>
+      <div class="d-copy"><p class="d-l">${r.pay === 'counter' ? `Pay ${inr(r.total)} at the counter.` : DEMO ? `Demo payment of ${inr(r.total)}. Nothing was charged.` : `Paid ${inr(r.total)}.`} We'll call your number when ${r.mode !== 'in' ? 'your order is packed' : r.plates.length === 1 ? 'your plate is ready' : 'your plates are ready'}.</p>
+      <ul class="d-list">${r.plates.map((p, k) => `<li>${mini(p.items)}<span><b>${r.plates.length > 1 ? `Plate ${k + 1}: ` : ''}${p.deal}</b><i>${grouped(p.items)}</i></span></li>`).join('')}</ul>
+      <button class="pay gilt" data-a="reset">Start a new order</button><p class="hint">A new order starts in <b id="auto">${plural(autoN, 'second')}</b>. Tap anywhere to keep this number on screen.</p></div></section>`; }
 };
 
-// The one pre-pay suggestion card: at most two lines, shown once, never blocking. Each line adds dishes to plate i (-1 starts a new plate).
+// The one pre-pay suggestion card: at most two lines, never blocking. Each line adds dishes to plate i (-1 starts a new plate).
+// A line goes once it is taken; "No thanks" puts the whole card away.
 function beforePay() {
-  if (!S.b) return [];
+  if (S.skip.includes('all')) return [];
   const out = [], rows = live(), js = rows.flatMap(x => x.pr.sets).filter(s => s.tier === 'journey');
   if (js.length % 2) {
-    const list = js[js.length - 1].items.map(i => i.id), cost = totals([...S.plates, {items: list}]).price - totals().price;
-    out.push({i: -1, ids: list, btn: `Add for ${inr(cost)}`, text: `Ordering for two? A second ${esc(js[js.length - 1].items[0].home.title)} plate is ${inr(cost)} with the Duo saving, not ${inr(js[js.length - 1].price)}.`});
+    const last = js[js.length - 1], list = last.items.map(i => i.id), cost = plateCost(list);
+    out.push({key: 'duo', i: -1, ids: list, cost, text: `Ordering for two? A second ${esc(last.items[0].home.title)} plate is ${inr(cost)} with the Duo saving, not ${inr(last.price)}.`});
   }
-  for (const c of ['drink', 'dessert']) {
-    const x = rows.find(r => { const p = open(r.pl.items); return p.sandwich && !p[c]; });
+  for (const c of ['drink', 'dessert']) {   // only a plate with no drink (or dessert) on it at all is asked about one
+    const x = rows.find(r => open(r.pl.items).sandwich && !r.pl.items.some(id => ITEM[id].course === c));
     if (!x) continue;
-    const it = suggest(open(x.pl.items), c), cost = priceOf([...x.pl.items, it.id]).price - x.pr.price;
-    out.push({i: x.i, ids: [it.id], btn: `Add for ${inr(cost)}`, text: `No ${LABEL[c].toLowerCase()} with the sandwich on plate ${rows.indexOf(x) + 1} yet. ${esc(it.name)} goes with it.`});
+    const it = suggest(open(x.pl.items), c);
+    out.push({key: c, i: x.i, ids: [it.id], cost: delta(x.i, [it.id]), text: `No ${LABEL[c].toLowerCase()} with the sandwich on plate ${rows.indexOf(x) + 1} yet. ${esc(it.name)} goes with it.`});
   }
-  return out.slice(0, 2);
+  return out.filter(s => !S.skip.includes(s.key)).slice(0, 2);
 }
 
-function side() {
-  const pl = S.plates[S.at], pr = priceOf(pl.items), t = totals(), n = nudge(pl), gh = ghostsOf(pl.items);
+function panel() {
+  const pl = S.plates[S.at], pr = priceOf(pl.items), t = totals(), n = nudge(pl, S.at), gh = ghostsOf(pl.items), one = S.plates.length < 2;
   if (n) seen('A' + S.at + n.add.map(i => i.id).join(''));
-  const chips = S.plates.length > 1 || pr.n ? S.plates.map((x, i) => `<button class="pchip" data-a="plate" data-i="${i}" aria-pressed="${i === S.at}">Plate ${i + 1}</button>`).join('')
-    + (pr.n ? '<button class="pchip new" data-a="newplate" aria-label="New plate">+</button>' : '') : '';
-  const lines = COURSES.map(c => pl.items.map((id, k) => ITEM[id].course !== c ? '' : `<li class="line"><span class="l-n">${mark(ITEM[id])}${esc(ITEM[id].name)}<small>${LABEL[c]} from ${ITEM[id].home.country}</small></span><b>${inr(ITEM[id].price)}</b><button class="x" data-a="remove" data-k="${k}" aria-label="Remove ${esc(ITEM[id].name)}"></button></li>`).join('')).join('');
+  const chips = S.plates.length > 1 || pr.n ? `<div class="chips">${S.plates.map((x, i) => `<button class="pchip" data-a="plate" data-i="${i}" aria-pressed="${i === S.at}">Plate ${i + 1}</button>`).join('')}${pr.n ? '<button class="pchip new" data-a="newplate" aria-label="New plate">+</button>' : ''}</div>` : '';
+  // The dishes at their menu prices, then one line for each deal the plate has earned, so the lines add up to the plate's price.
+  const lines = COURSES.map(c => pl.items.map((id, k) => ITEM[id].course !== c ? '' : `<li class="line"><span class="l-n">${mark(ITEM[id])}${esc(ITEM[id].name)}<small>${LABEL[c]} from ${ITEM[id].home.country}</small></span><b>${inr(ITEM[id].price)}</b><button class="x" data-a="remove" data-k="${k}" aria-label="Remove ${esc(ITEM[id].name)}"></button></li>`).join('')).join('')
+    + pr.sets.map(s => `<li class="line deal"><span class="l-n">${TIER[s.tier]} saving</span><b>−${inr(s.list - s.price)}</b></li>`).join('');
   const names = n && n.add.map(i => esc(i.name)).join(' and ');
-  return `<div class="p-head"><h2>Your plate</h2>${chips}<button class="pchip more-btn" data-a="more">Close</button></div>
-    <div class="stagewrap"><div class="stage" aria-hidden="true" style="--n:${Math.min(S.plates.length - 1, 8)};--x:${sections(pl.items, gh).rows.length > 1 ? 1 : 0}">${tray(pl.items, {under: S.plates.length - 1, fresh, ghost: gh})}</div></div>
+  const amt = one ? t.price : pr.price, save = one ? t.save : pr.save;
+  return `<div class="p-head"><h2 tabindex="-1">Your plate</h2>${chips}<button class="pchip more-btn" data-a="more">Close</button></div>
+    <div class="stagewrap"><div class="stage" aria-hidden="true" style="--n:${Math.min(S.plates.length - 1, 4)};--x:${sections(pl.items, gh).rows.length > 1 ? 1 : 0}">${tray(pl.items, {under: S.plates.length - 1, fresh, ghost: gh})}</div></div>
     <div class="p-mid">
-      ${n ? `<div class="nudge hot"><p><strong>Add ${names} for ${inr(n.cost)}.</strong><span class="n-why"> That makes ${A_TIER[n.tier]}, ${inr(n.worth - n.cost)} less than adding ${n.add.length > 1 ? 'them' : 'it'} separately.</span></p>
-        <div class="n-btns"><button class="n-go" data-a="nudge">Add for ${inr(n.cost)}</button><button class="n-no" data-a="quiet">No thanks</button></div></div>` : ''}
+      ${pr.n ? '' : `<p class="hint">${one ? 'Your plate is empty.' : `Plate ${S.at + 1} is empty.`} Pick a journey to fill it in one tap, or add single dishes. The plate grows a section for every dish, as many as you like.</p>`}
       <ul class="lines">${lines}</ul>
+      ${n ? `<div class="nudge"><p><strong>${n.cost > 0 ? `Add ${names} for ${inr(n.cost)}.` : n.cost ? `Add ${names} and pay ${inr(-n.cost)} less.` : `Add ${names} at no extra cost.`}</strong><span class="n-why"> That makes ${A_TIER[n.tier]}, ${inr(n.worth - n.cost)} less than adding ${n.add.length > 1 ? 'them' : 'it'} separately.</span></p>
+        <div class="n-btns"><button class="n-go" data-a="nudge">Add<span class="n-amt">${n.cost > 0 ? ' for ' + inr(n.cost) : ''}</span></button><button class="n-no" data-a="quiet">No thanks</button></div></div>` : ''}
+      ${t.items ? `<div class="p-links">${pr.n ? '<button class="link" data-a="clear">Clear this plate</button>' : ''}<button class="link" data-a="over">Start over</button></div>` : ''}
     </div>
-    <div class="p-foot">${t.items ? `<button class="peek" data-a="more" aria-expanded="false" aria-label="Show your plate, ${t.items} ${t.items === 1 ? 'dish' : 'dishes'}">${mini(pl.items, fresh)}<span><b>${t.items} ${t.items === 1 ? 'dish' : 'dishes'}${t.plates > 1 ? `, ${t.plates} plates` : ''}</b>${t.save ? `<em class="pill hot">save ${inr(t.save)}</em>` : ''}</span></button>
-      <div class="sum" aria-live="polite"><div><span class="tier">${pr.n ? label(pr) : 'Empty plate'}</span>${pr.save ? `<span class="pill hot">You save ${inr(pr.save)}</span>` : ''}</div><b class="amt" data-roll="plate" data-v="${pr.price}">${inr(pr.price)}</b></div>
-      ${t.plates > 1 ? `<div class="sum all"><div><span class="tier">All ${t.plates} plates</span>${t.duo ? `<span class="pill hot">Includes ${inr(t.duo)} Duo saving</span>` : ''}</div><b class="amt">${inr(t.price)}</b></div>` : ''}
-      <button class="pay gilt" data-a="checkout">Pay <span data-roll="total" data-v="${t.price}">${inr(t.price)}</span></button>`
-      : '<p class="hint">Your plate is empty. Pick a journey to fill it in one tap, or add single dishes. The plate grows a section for every dish, as many as you like.</p>'}</div>`;
+    <div class="p-foot">${t.items ? `<button class="peek" data-a="more"><span class="sr">Show your plate: </span>${mini(pl.items, fresh)}<span><b>${plural(t.items, 'dish', 'dishes')}${t.plates > 1 ? `, ${t.plates} plates` : ''}</b>${t.save ? `<em class="pill hot">save ${inr(t.save)}</em>` : ''}</span><i class="chev"></i></button>
+      <div class="sum"><div><span class="tier">${one ? '' : `Plate ${S.at + 1}: `}${pr.n ? label(pr) : one ? 'Empty plate' : 'empty'}</span>${save ? `<span class="pill hot">You save ${inr(save)}</span>` : ''}</div>${one || pr.n ? `<b class="amt" data-roll="plate" data-v="${amt}">${inr(amt)}</b>` : ''}</div>
+      ${one ? '' : `<div class="sum all"><div><span class="tier">${t.plates > 1 ? `All ${t.plates} plates` : 'Order total'}</span>${t.duo ? `<span class="pill hot">Includes ${inr(t.duo)} Duo saving</span>` : ''}</div><b class="amt">${inr(t.price)}</b></div>`}
+      <button class="pay gilt" data-a="checkout">Pay <span data-roll="total" data-v="${t.price}">${inr(t.price)}</span></button>` : ''}</div>`;
 }
 
 function roll() {   // count prices up or down so a deal landing is visible
@@ -912,94 +1050,214 @@ function roll() {   // count prices up or down so a deal landing is visible
     })(t0);
   });
 }
+
+/* ---------- feedback that outlives a redraw: one spoken line, one toast with Undo ---------- */
+function say(text) { const el = $('#say'); el.textContent = ''; setTimeout(() => { el.textContent = text; }, 40); }
+const snap = () => JSON.stringify({plates: S.plates, at: S.at, skip: S.skip});
+function toast(text, undo) {   // with undo it offers to put the order back as it was, for a few seconds
+  undoS = undo || null;
+  $('#toast-t').textContent = text; $('#toast [data-a=undo]').hidden = !undo; $('#toast').hidden = false;
+  say(text);
+  clearTimeout(toastT); toastT = setTimeout(() => { $('#toast').hidden = true; undoS = null; }, undo ? 8000 : 3500);
+}
+const hush = () => { clearTimeout(toastT); $('#toast').hidden = true; undoS = null; };   // a toast belongs to the action that raised it; the next action puts it away
+const twice = k => { const now = performance.now(), hit = now - (lastAt[k] || 0) < 400; if (!hit) lastAt[k] = now; return hit; };   // the second tap of a double tap on Remove, which would land on whatever slid under the finger
+
+/* ---------- drawing the screen. Focus, the order list's scroll position and the dialogs survive it. ---------- */
+const keyOf = el => el ? ['a', 'id', 'c', 'i', 'k', 'm'].map(k => el.dataset[k] ?? '').join('|') : '';
+function refocus(key, zone) {
+  const find = k => k && [...document.querySelectorAll('#app [data-a]')].find(el => keyOf(el) === k && el.getClientRects().length);
+  const [a, id] = key.split('|');
+  const el = find(key)
+    || (a === 'less' && find(['add', id, '', '', '', ''].join('|')))      // the last one went: its Add button is back in that spot
+    || (a === 'remove' && [...document.querySelectorAll('#side .x')].pop())   // a line went: the last line that is left
+    || $(zone + ' h1') || $(zone + ' h2') || $('#menu h1');
+  if (el) el.focus({preventScroll: true});
+}
+const overlays = () => { $('#app').inert = !$('#start').hidden || !$('#still').hidden; };   // nothing behind the start screen or a dialog can be reached
 function render() {
-  const pay = S.view === 'checkout' || S.view === 'done', has = totals().items, list = S.view + S.cid + S.course;
-  const was = new Map(list === shown ? [...document.querySelectorAll('[data-d]')].map(el => [el.dataset.d, el.getBoundingClientRect()]) : []);
-  shown = list;
-  if (!has) S.open = false;
+  const pay = S.view === 'checkout' || S.view === 'done', items = totals().items;
+  const act = document.activeElement, inApp = !!act && act !== document.body && $('#app').contains(act);
+  const key = inApp ? keyOf(act.closest('[data-a]')) : '', zone = !inApp ? '' : act.closest('#side') ? '#side' : act.closest('#bar') ? '#bar' : '#menu';
+  const list = $('.p-mid'), top = list ? list.scrollTop : 0, same = drawn === S.view + S.at;
+  drawn = S.view + S.at;
+  if (!items || !PHONE.matches) S.open = false;
   $('#app').classList.toggle('paying', pay);
   $('#bar').innerHTML = bar();
   $('#menu').innerHTML = VIEW[S.view]();
-  $('#side').className = 'side' + (S.open ? ' open' : '') + (has ? '' : ' empty');   // set on every screen, so an open sheet and its scrim never outlive a move to checkout
-  if (!pay) $('#side').innerHTML = side();
+  const side = $('#side');
+  side.className = 'side' + (S.open ? ' open' : '') + (items ? '' : ' empty');   // set on every screen, so an open sheet and its scrim never outlive a move to checkout
+  if (!pay) side.innerHTML = panel();
+  // On a phone the open plate is a dialog: the page behind it is out of reach and does not scroll.
+  ['role', 'aria-modal'].forEach((a, k) => S.open ? side.setAttribute(a, k ? 'true' : 'dialog') : side.removeAttribute(a));
+  $('#bar').inert = $('#menu').inert = S.open;
+  document.documentElement.classList.toggle('sheet', S.open);
+  document.documentElement.style.setProperty('--dock', (PHONE.matches && items && !pay && !S.open ? side.offsetHeight : 0) + 'px');
+  overlays();
   fresh = new Set();
-  // A dish that changes place in its list slides there, so one that drops to the end is seen going. Taps on the menu wait until it lands.
-  document.querySelectorAll('[data-d]').forEach(el => {
-    const a = was.get(el.dataset.d), b = el.getBoundingClientRect();
-    if (!a || (a.left === b.left && a.top === b.top)) return;
-    hold = performance.now() + 280;   // ponytail: one short hold for the whole menu. Narrow it to the rows that moved if it ever swallows a wanted tap.
-    if (!reduced) el.animate([{transform: `translate(${a.left - b.left}px,${a.top - b.top}px)`}, {transform: 'none'}], {duration: 300, easing: 'cubic-bezier(.3,.7,.2,1)'});
-  });
-  const tab = $('.courses [aria-selected=true]');
-  if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 16;   // on a phone the course tabs scroll sideways
+  if (same && $('.p-mid')) $('.p-mid').scrollTop = top;
+  const strip = $('.courses');
+  if (strip) {   // on a phone the course tabs scroll sideways; the faded edge says there are more
+    const tab = strip.querySelector('[aria-pressed=true]'), more = () => strip.classList.toggle('more', strip.scrollWidth - strip.clientWidth - strip.scrollLeft > 4);
+    if (tab && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = tab.offsetLeft - 16;
+    strip.onscroll = more; more();
+  }
+  if (toHead) { if (inApp || toHead > 1) $('#menu h1')?.focus({preventScroll: true}); toHead = 0; }
+  else if (inApp) refocus(key, zone);
   roll();
+  mem('sessionStorage', 'uj-order', S.started && S.view !== 'done' ? JSON.stringify(S) : null);   // a reload keeps the order
 }
-function nav(view, patch) {
-  const run = () => { Object.assign(S, patch, {view, open: false}); render(); $('#menu').scrollTop = 0; scrollTo(0, 0); };
-  if (document.startViewTransition && !reduced) document.startViewTransition(run); else run();
+function nav(view, patch, push = true) {
+  if (push && view !== 'done' && (view !== S.view || (patch && patch.cid && patch.cid !== S.cid)))
+    try { history.pushState({view, cid: (patch && patch.cid) || S.cid, course: (patch && patch.course) || S.course}, ''); } catch {}
+  Object.assign(S, patch, {view, open: false}); toHead = toHead || 1;
+  render(); $('#menu').scrollTop = 0; scrollTo(0, 0); poke(); arrive();
 }
-function attract() {
+function arrive(from) {   // the new screen's entrance; from is the point a journey opens out from
+  const m = $('#menu'), h = $('.hero');
+  if (reduced) return;
+  if (h && from) { const b = h.getBoundingClientRect(); h.style.setProperty('--ox', from[0] - b.left + 'px'); h.style.setProperty('--oy', from[1] - b.top + 'px'); }
+  clearTimeout(arriveT); m.classList.remove('in'); void m.offsetWidth; m.classList.add('in');
+  arriveT = setTimeout(() => m.classList.remove('in'), 340);
+}
+function attract() {   // one pass through the journeys, then it rests on the first; with reduced motion it does not move at all
   let k = 0;
   const show = () => {
-    const m = MENU[k++ % MENU.length];
+    const m = MENU[k % MENU.length];
     $('#s-tray').innerHTML = tray(ids(m), {under: 2, fresh: reduced ? null : new Set([0, 1, 2, 3, 4])});
-    $('#s-now').innerHTML = `<div class="now gilt"><span><b>${esc(m.title)}</b><i>${m.country}, all five courses</i></span><strong>${inr(m.full.price)}</strong><em class="pill hot">save ${inr(m.full.save)}</em></div>`;
+    $('#s-now').innerHTML = `<div class="now"><span><b>${esc(m.title)}</b><i>${m.country}, all five courses</i></span><strong>${inr(m.full.price)}</strong><em class="pill hot">save ${inr(m.full.save)}</em></div>`;
+    if (k++ >= MENU.length) clearInterval(cycle);
   };
-  clearInterval(cycle); show(); cycle = setInterval(show, 4200);
+  clearInterval(cycle); show();
+  if (!reduced) cycle = setInterval(show, 4200);
 }
-function poke() {
+
+/* ---------- idle, the "Still there?" dialog and the order-number countdown ---------- */
+function poke() {   // time in another tab or app is not idle time, and paying is given longer than browsing
   clearTimeout(idleT);
-  if (!S.started || S.view === 'done') return;
-  idleT = setTimeout(() => {
-    let n = 15;
-    $('#still').hidden = false; $('#still-n').textContent = n;
-    stillT = setInterval(() => { $('#still-n').textContent = --n; if (!n) A.reset(); }, 1000);
-  }, IDLE_MS);
+  if (!S.started || S.view === 'done' || document.hidden) return;
+  idleT = setTimeout(() => ask(true), S.view === 'checkout' ? IDLE_PAY_MS : IDLE_MS);
+}
+const drawStill = () => { $('#still-p').innerHTML = stillIdle ? `This order clears in <b>${stillN}</b> ${stillN === 1 ? 'second' : 'seconds'}.` : 'This clears your order.'; };
+function ask(idle) {   // idle: the countdown before an untouched order clears. Otherwise: the question behind "Start over".
+  const box = $('#still');
+  if (box.hidden) asked = document.activeElement;
+  stillIdle = idle; stillN = WARN_S;
+  $('#still-h').textContent = idle ? 'Still there?' : 'Start over?';
+  drawStill();
+  box.hidden = false; overlays();
+  $('#still [data-a=awake]').focus();
+  clearInterval(stillT);
+  if (idle) stillT = setInterval(() => { if (--stillN <= 0) return reset(); drawStill(); if (stillN === 10) say('This order clears in 10 seconds.'); }, 1000);
+}
+const drawAuto = () => { const el = $('#auto'); if (el) el.textContent = plural(autoN, 'second'); };
+function hold() { autoN = DONE_S; drawAuto(); clearInterval(autoT); autoT = setInterval(() => { if (--autoN <= 0) return reset(); drawAuto(); }, 1000); }
+function touch() {   // any touch or key press is someone being there
+  poke();
+  if (!$('#still').hidden && stillIdle) { stillN = WARN_S; drawStill(); }
+  if (S.view === 'done') { autoN = DONE_S; drawAuto(); }
+}
+function reset() {
+  [stillT, autoT, cycle].forEach(clearInterval); [idleT, toastT].forEach(clearTimeout);
+  S = init(S.no); rolled = {}; undoS = null; toHead = 0;
+  $('#toast').hidden = true; $('#still').hidden = true; $('#start').hidden = false;
+  render(); $('#menu').scrollTop = 0; scrollTo(0, 0); attract();
+  $('#start [data-a=start]').focus({preventScroll: true});
+}
+function nextNo() {   // ponytail: a stand-in that survives a reload on this device; take the number from the system that receives the order when there is one
+  S.no = Math.max(S.no, +mem('localStorage', 'uj-no') || 0) + 1;
+  mem('localStorage', 'uj-no', String(S.no));
+  return S.no;
 }
 
 /* ---------- actions ---------- */
+const tidy = () => { if (S.plates.length > 1 && !S.plates[S.at].items.length) { S.plates.splice(S.at, 1); S.at = Math.max(0, S.at - 1); } };
 const A = {
-  start: d => { S.started = true; S.mode = d.m; S.t0 = Date.now(); S.taps = 1; clearInterval(cycle); $('#start').hidden = true; $('#s-tray').innerHTML = ''; render(); },
+  start: d => { S.started = true; S.mode = d.m; S.t0 = Date.now(); S.taps = 1; clearInterval(cycle); $('#start').hidden = true; $('#s-tray').innerHTML = ''; toHead = 2; render(); $('#menu').scrollTop = 0; scrollTo(0, 0); poke();
+    try { history.replaceState({view: 'home'}, ''); } catch {} },
   home: () => S.view === 'done' ? A.reset() : nav('home'),
   dishes: () => nav('dishes'),
-  course: d => { S.course = d.c; render(); const g = $('.grid2'); if (g.getBoundingClientRect().top < $('.courses').getBoundingClientRect().bottom) g.scrollIntoView(); },   // phone: back to the top of the list, under the pinned tabs
-  go: d => { document.querySelectorAll('.tile').forEach(t => { t.style.viewTransitionName = t.dataset.id === d.id ? 'hero' : ''; }); nav('country', {cid: d.id}); },
+  course: d => { S.course = d.c; render(); const g = $('.grid2'); if (g.getBoundingClientRect().top < $('.courses').getBoundingClientRect().bottom) g.scrollIntoView(); },   // back to the top of the list, under the pinned tabs
+  go: d => { const r = $(`.tile[data-id=${d.id}]`)?.getBoundingClientRect(); nav('country', {cid: d.id}); if (r) arrive([r.left + r.width / 2, r.top + r.height / 2]); },
   well: d => nav('dishes', {course: d.c}),
-  mode: () => { S.mode = S.mode === 'in' ? 'out' : 'in'; render(); },
-  more: () => { S.open = !S.open; render(); },
+  mode: () => { S.mode = S.mode === 'in' ? 'out' : 'in'; render(); say(S.mode === 'in' ? 'Eating here.' : 'Taking away.'); },
+  more: () => { S.open = !S.open; render(); (S.open ? $('.more-btn') : $('.peek'))?.focus({preventScroll: true}); },
   add: d => { if (d.rel) S.taken++; add([d.id]); },
-  journey: d => add(ids(BY[d.id]), true),
-  trio: d => add(ids(BY[d.id], TRIO), true),
-  lucky: () => { const m = MENU[Math.floor(Math.random() * MENU.length)]; S.view = 'country'; S.cid = m.id; add(ids(m), true); $('#menu').scrollTop = 0; scrollTo(0, 0); },
-  nudge: () => { const n = nudge(S.plates[S.at]); if (n) { S.taken++; add(n.add.map(i => i.id)); } },
+  less: d => { const pl = S.plates[S.at], k = pl.items.lastIndexOf(d.id); if (k < 0) return; pl.items.splice(k, 1); tidy(); render(); say(`${ITEM[d.id].name} removed. ${inr(totals().price)} to pay.`); },
+  journey: d => add(ids(BY[d.id]), true, BY[d.id].title + ' Full Journey added'),
+  trio: d => add(ids(BY[d.id], TRIO), true, BY[d.id].title + ' Trio added'),
+  lucky: () => { const m = MENU[Math.floor(Math.random() * MENU.length)]; S.view = 'country'; S.cid = m.id; toHead = 1; add(ids(m), true, 'Surprise: ' + m.title + ' added'); $('#menu').scrollTop = 0; scrollTo(0, 0); arrive(); },
+  nudge: () => { const n = nudge(S.plates[S.at], S.at); if (n) { S.taken++; add(n.add.map(i => i.id)); } },
   quiet: () => { S.plates[S.at].quiet = true; render(); },
   remove: d => {
-    S.plates[S.at].items.splice(+d.k, 1);
-    if (S.plates.length > 1 && !S.plates[S.at].items.length) { S.plates.splice(S.at, 1); S.at = Math.max(0, S.at - 1); }
-    render();
+    const pl = S.plates[S.at], it = ITEM[pl.items[+d.k]];
+    if (!it) return;
+    const before = snap();
+    pl.items.splice(+d.k, 1); tidy(); render(); toast(it.name + ' removed', before);
   },
+  clear: () => { const before = snap(); S.plates[S.at].items = []; tidy(); render(); toast('Plate cleared', before); },
   plate: d => { S.at = +d.i; render(); },
   newplate: () => { let i = S.plates.findIndex(pl => !pl.items.length); if (i < 0) i = S.plates.push({items: []}) - 1; nav('home', {at: i}); },   // a new plate starts where every plate starts: at the journeys
-  checkout: () => nav('checkout'),
-  method: d => { S.pay = d.m; render(); },
-  drop: d => { S.plates.splice(+d.i, 1); if (!S.plates.length) S.plates.push({items: []}); S.at = 0; totals().items ? render() : nav('home'); },
-  extra: d => { const list = d.ids.split(','); if (+d.i < 0) S.plates.push({items: list}); else S.plates[+d.i].items.push(...list); S.b = false; S.taken++; render(); },
-  nob: () => { S.b = false; render(); },
-  paid: () => {
-    const t = totals();
-    S.receipt = {no: ++S.no, mode: S.mode, pay: S.pay, total: t.price, saved: t.save, duo: t.duo,
-      plates: live().map(x => ({deal: label(x.pr), price: x.pr.price, items: x.pl.items})),
-      taps: S.taps, secs: Math.round((Date.now() - S.t0) / 1000), shown: S.shown.length, taken: S.taken};
-    submitOrder(S.receipt);
-    nav('done');
-    let n = 20; clearInterval(autoT);
-    autoT = setInterval(() => { const el = $('#auto'); if (el) el.textContent = --n; if (!n) A.reset(); }, 1000);
+  checkout: () => {   // empty plates are left behind, so plate numbers at checkout match the ones in the panel
+    const keep = S.plates.filter(pl => pl.items.length);
+    if (!keep.length) return;
+    S.at = Math.max(0, keep.indexOf(S.plates[S.at])); S.plates = keep; S.paying = ''; nav('checkout');
   },
-  awake: () => { clearInterval(stillT); $('#still').hidden = true; },
-  reset: () => { [stillT, autoT].forEach(clearInterval); clearTimeout(idleT); S = init(S.no); rolled = {}; $('#still').hidden = true; $('#start').hidden = false; render(); attract(); }
+  edit: d => nav('dishes', {at: +d.i}),
+  method: d => { S.pay = d.m; S.paying = ''; render(); },
+  drop: d => {
+    const before = snap(), n = live().findIndex(x => x.i === +d.i) + 1;
+    S.plates.splice(+d.i, 1); if (!S.plates.length) S.plates.push({items: []}); S.at = 0;
+    totals().items ? render() : nav('home');
+    toast(`Plate ${n} removed`, before);
+  },
+  extra: d => {
+    const list = d.ids.split(',');
+    if (+d.i < 0) { let i = S.plates.findIndex(pl => !pl.items.length); if (i < 0) i = S.plates.push({items: []}) - 1; S.plates[i].items.push(...list); }
+    else S.plates[+d.i].items.push(...list);
+    S.skip.push(d.id); S.taken++; render(); say(`Added. ${inr(totals().price)} to pay.`);
+  },
+  nob: () => { S.skip.push('all'); render(); },
+  undo: () => { if (!undoS) return; Object.assign(S, JSON.parse(undoS)); hush(); render(); say('Put back.'); ($('#side h2')?.getClientRects().length ? $('#side h2') : $('#menu h1'))?.focus({preventScroll: true}); },
+  paid: async () => {
+    const t = totals();
+    if (S.paying === 'sending' || !t.items) return;
+    const order = {mode: S.mode, pay: S.pay, total: t.price, saved: t.save, duo: t.duo, plates: live().map(x => ({deal: label(x.pr), price: x.pr.price, items: x.pl.items}))};
+    S.paying = 'sending'; render();
+    try {
+      const res = await (window.UJ.submitOrder || submitOrder)(order);
+      order.no = res && res.no != null ? res.no : nextNo();   // the number the receiving system gives back wins
+    } catch (e) {   // the order did not go: say so, keep everything, let them try again. No order number is used up.
+      console.error('order hand-off failed', e);
+      S.paying = 'failed'; render();
+      return;
+    }
+    if (DEMO) console.info('demo stats', {taps: S.taps, seconds: Math.round((Date.now() - S.t0) / 1000), suggestionsShown: S.shown.length, accepted: S.taken});
+    S.paying = ''; S.receipt = order; doneAt = performance.now(); autoN = DONE_S; toHead = 2;
+    nav('done'); hold();
+  },
+  over: () => ask(false),
+  awake: () => { clearInterval(stillT); $('#still').hidden = true; overlays(); poke(); (asked && asked.isConnected ? asked : $('#menu h1'))?.focus({preventScroll: true}); },
+  reset: () => { if (S.view === 'done' && performance.now() - doneAt < 800) return; reset(); }   // a second tap meant for the pay button must not clear the order number
 };
-document.addEventListener('pointerdown', e => { S.taps++; poke(); if (!$('#still').hidden && !e.target.closest('[data-a=reset]')) A.awake(); });
-document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && A[b.dataset.a] && !(performance.now() < hold && b.closest('#menu'))) A[b.dataset.a](b.dataset); });
+// A dialog closes on the click, never on the press, so the tap that answers it cannot land on the page underneath.
+document.addEventListener('pointerdown', () => { S.taps++; touch(); });
+document.addEventListener('keydown', e => { touch(); if (e.key === 'Escape') { if (!$('#still').hidden) A.awake(); else if (S.open) A.more(); } });
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); const a = b && b.dataset.a;
+  if (!a || !A[a] || b.getAttribute('aria-disabled') === 'true' || ((a === 'remove' || a === 'drop') && twice(a))) return;
+  if (a !== 'undo') hush();
+  A[a](b.dataset); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) [stillT, autoT].forEach(clearInterval), clearTimeout(idleT);
+  else if (S.view === 'done') hold(); else if (!$('#still').hidden && stillIdle) ask(true); else poke();
+});
+addEventListener('popstate', e => {   // the browser's Back and Forward move between screens; the order stays
+  if (!S.started || S.view === 'done' || !$('#still').hidden) return;
+  const st = e.state || {view: 'home'};
+  const ok = VIEW[st.view] && st.view !== 'done' && !(st.view === 'checkout' && !totals().items) && !(st.view === 'country' && !BY[st.cid]);
+  nav(ok ? st.view : 'home', {cid: st.cid || S.cid, course: st.course || S.course}, false);
+});
+PHONE.addEventListener('change', render);   // an open sheet does not outlive a turn to a wide screen
 
 /* ---------- self-check: run UJ.selfCheck() in the console ---------- */
 function selfCheck() {
@@ -1013,25 +1271,45 @@ function selfCheck() {
   ok(two.sets.length === 2 && two.price === 2 * MENU[0].full.price, 'two of everything prices as two journeys');
   ok(odd.sets.length === 1 && odd.sets[0].tier === 'trio' && odd.loose.length === 3 && odd.price === MENU[0].trio.price + 350 + 120 + 120, 'repeats beyond a deal are priced singly');
   ok(sections(Array(9).fill(it[0])).rows.length === 3 && sections([...it, it[0]]).un === 6 && sections([...it, it[0], it[1]]).rows.length === 2, 'a plate grows rows instead of refusing dishes');
-  const keep = S; S = init(0); S.plates[0].items = [it[0]];
-  const r = ranked(MENU.map(m => m.items.sandwich)); S = keep;
-  ok(r[r.length - 1].id === it[0] && r.slice(0, -1).every((x, i, a) => !i || a[i - 1].price >= x.price), 'dishes on the plate list last, the rest dearest first');
-  let n = 0;   // every possible five-course plate: completing it from four dishes costs something, but less than the fifth dish alone
-  const walk = (k, p) => {
+  ok(!ghostsOf(it).length && !ghostsOf([...it, it[0]]).length && ghostsOf([it[0]]).length === 4, 'a plate with a full set on it asks for nothing more');
+  const keep = S;   // offers are checked against a made-up order: a Full Journey with one more of its own sandwich
+  S = init(0); S.plates = [{items: [...it, it[0]]}];
+  const n = nudge(S.plates[0], 0), p = totals().price;
+  S.plates[0].items.push(...n.add.map(i => i.id));
+  const after = totals().price;
+  S = keep;
+  ok(n.tier === 'trio' && after - p === n.cost, 'a suggestion names the deal it makes and quotes what the order goes up by');
+  let count = 0;   // every possible five-course plate: completing it from four dishes costs something, but less than the fifth dish alone
+  const walk = (k, q) => {
     if (k === 5) {
-      const full = priceOf(p); n++;
-      p.forEach((id, j) => { const cost = full.price - priceOf(p.filter((_, x) => x !== j)).price; ok(cost > 0 && cost < ITEM[id].price, p + ' minus ' + id); });
+      const full = priceOf(q); count++;
+      q.forEach((id, j) => { const cost = full.price - priceOf(q.filter((_, x) => x !== j)).price; ok(cost > 0 && cost < ITEM[id].price, q + ' minus ' + id); });
       return;
     }
-    for (const m of MENU) walk(k + 1, [...p, m.items[COURSES[k]].id]);
+    for (const m of MENU) walk(k + 1, [...q, m.items[COURSES[k]].id]);
   };
   walk(0, []);
-  return n + ' plates checked';
+  return count + ' plates checked';
 }
-window.UJ = {selfCheck, priceOf, totals, MENU, state: () => S};
+// submitOrder may be replaced (UJ.submitOrder = async order => ({no})); a payment provider calls UJ.paid() when the money arrives and UJ.payFailed() when it does not.
+window.UJ = {selfCheck, priceOf, totals, MENU, state: () => S, paid: () => A.paid(), payFailed: () => { S.paying = 'failed'; render(); }};
 
-/* ---------- boot (keeps the order across a republish in the viewer) ---------- */
-const boot = d => { if (d && d.plates) { S = d; $('#start').hidden = S.started; } render(); if (!S.started) attract(); };
+/* ---------- boot (keeps the order across a reload, and across a republish in the viewer) ---------- */
+function revive(d) {   // an order carried over: keep only what still makes sense
+  if (!d || !Array.isArray(d.plates)) return false;
+  const plates = d.plates.map(pl => ({items: (pl.items || []).filter(id => ITEM[id]), quiet: !!pl.quiet}));
+  S = {...init(d.no || S.no), ...d, plates: plates.length ? plates : [{items: []}], paying: '', open: false};
+  S.at = Math.min(Math.max(0, S.at | 0), S.plates.length - 1);
+  if (!Array.isArray(S.skip)) S.skip = [];
+  if (!VIEW[S.view] || (S.view === 'done' && !S.receipt) || (S.view === 'country' && !BY[S.cid]) || (S.view === 'checkout' && !totals().items)) S.view = 'home';
+  return true;
+}
+const parse = s => { try { return JSON.parse(s); } catch { return null; } };
+const boot = d => {
+  if (revive(d) || revive(parse(mem('sessionStorage', 'uj-order')))) $('#start').hidden = S.started;
+  render();
+  if (!S.started) attract(); else if (S.view === 'done') hold(); else poke();
+};
 window.claude?.hot?.snapshot?.(() => S);
 if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data);
 })();
