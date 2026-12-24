@@ -262,7 +262,7 @@ p{text-wrap:pretty}
    Where too little of the list would show above it (.loose, set by fit()), it is not pinned and sits at the end of the list. */
 .p-mid>.nudge{position:sticky;bottom:-2px;z-index:1;flex:none;box-shadow:0 0 0 8px var(--green)}
 .p-mid>.nudge.loose{position:static;box-shadow:none}
-.n-dock{display:none}
+.n-dock,.n-what{display:none}
 /* Its short form (.brief, set by fit() where height is scarce: the panel on a screen up to 800 px tall, and the plate docked to the bottom of a phone):
    one row, the deal and its price first, then the two answers. */
 .nudge.brief{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 12px;font-size:var(--fs-2);line-height:1.25}
@@ -431,7 +431,7 @@ p{text-wrap:pretty}
 .co-tot i{font-style:normal;display:flex;align-items:center;gap:7px}
 .co-tot i::after{content:"";width:7px;height:7px;margin-top:-4px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg)}
 .co-tot b{font:700 semi-expanded var(--fs-7)/1.1 var(--body);font-variant-numeric:tabular-nums;color:var(--ink)}
-.oops{margin:-6px 0;padding:6px 12px;border-radius:var(--r-1);background:var(--card);color:var(--ruby);font-weight:650}
+.oops{scroll-margin:5rem 0 calc(var(--dock,0px) + 20px);margin:-6px 0;padding:6px 12px;border-radius:var(--r-1);background:var(--card);color:var(--ruby);font-weight:650}
 .wait{display:flex;align-items:center;gap:10px;font-weight:650}
 .wait::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--mustard)}
 .pay[aria-disabled=true]{opacity:.7}
@@ -518,7 +518,7 @@ p{text-wrap:pretty}
 @container (max-width:620px){
   .hero,.ctas{grid-template-columns:minmax(0,1fr)}
   .hero{padding:16px 16px 18px}
-  .h-plate{align-items:flex-start;text-align:left}
+  .h-plate{order:1;align-items:flex-start;text-align:left}   /* the add buttons come right after the words, clear of the docked plate; the pictures follow */
   .bar .brand{font-size:var(--fs-7)}
   .seg{order:3;flex:1 1 calc(100% - 5.5rem)}   /* the two lists take a row of their own, with Help at its end */
   .seg button{flex:1}
@@ -528,7 +528,8 @@ p{text-wrap:pretty}
 @container (max-width:520px){
   .wall{--cols:2}
   .co-plate{grid-template-columns:min(7.5rem,34cqw) minmax(0,1fr)}
-  .co-price{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-end;gap:14px}
+  .co-price{grid-column:1/-1;flex-flow:row wrap;align-items:center;justify-content:flex-end;gap:4px 14px}
+  .co-acts{flex-wrap:nowrap}   /* the two links stay together: beside the price, or under it */
   .done .pay{width:100%}
   .done{grid-template-columns:minmax(0,1fr)}
   .d-num h1{font-size:clamp(72px,26cqw,130px)}
@@ -540,6 +541,7 @@ p{text-wrap:pretty}
   .mode{padding:0 12px;font-size:var(--fs-3)}
 }
 @container (max-width:380px){   /* two tiles across on a small phone: the plate picture gives way so every country's name stays beside it */
+  .hero{gap:12px;padding-top:12px}
   .tile{padding:12px 12px 13px}
   .tile .mini{--m:.75rem}
   .bar .brand{font-size:var(--fs-6);gap:6px}   /* and the brand gives way a little, so the eat-here control keeps its place beside it */
@@ -580,6 +582,7 @@ p{text-wrap:pretty}
 @media (max-height:700px) and (min-width:1001px){.co-pay{padding:18px;gap:10px}}   /* and its pay panel tightens, so the confirm button is in view without scrolling */
 @media (max-height:300px){   /* zoomed in until only a strip of the page is in view: nothing stays pinned over it but the plate's own bar, and the open plate scrolls as a whole */
   .courses{position:static}
+  .courses button{scroll-margin-bottom:calc(var(--dock,0px) + 14px)}
   .side.open{overflow-y:auto}
   .side.open .stagewrap{display:none}
   .side.open .p-mid{flex:none;overflow:visible;min-height:0}
@@ -615,6 +618,8 @@ p{text-wrap:pretty}
   .side:not(.open){min-height:calc(8.5rem + 2px + env(safe-area-inset-bottom,0px));justify-content:flex-end}
   .side:not(.open) .p-mid{flex:none;overflow:visible;padding:0 12px}
   .side:not(.open) :is(.nudge,.on-plate){height:3.5rem;margin-top:8px}   /* docked, the suggestion is its short form held to two lines; a tap on the words opens the plate, where it reads in full */
+  .side:not(.open) :is(.n-lead,.n-name:has(+.n-what)){display:none}   /* two dishes do not fit there by name */
+  .side:not(.open) .n-what{display:inline}
   .side:not(.open) .on-plate{display:grid;align-items:center}
   .on-plate{font-size:var(--fs-2);line-height:1.25;color:var(--on-green-dim)}
   .on-plate b{font-weight:650;color:var(--on-green)}
@@ -654,8 +659,8 @@ p{text-wrap:pretty}
   .p-mid{padding:.375rem 16px 6px}
   .p-links{flex:1 1 100%;margin:-6px 0 -4px}
   .p-foot{flex-flow:row wrap;align-items:center;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:0}
-  .side:not(.open) .p-foot{flex-wrap:nowrap;min-height:4.5rem;gap:8px}
-  .peek{container-type:inline-size;flex:1 1 100px;display:flex;align-items:center;gap:8px;min-width:0;min-height:48px;text-align:left}
+  .side:not(.open) .p-foot{min-height:4.5rem;gap:8px}   /* one row; with the reader's text set larger, Pay takes a second one */
+  .peek{container-type:inline-size;flex:1 1 6.25rem;display:flex;align-items:center;gap:8px;min-width:0;min-height:48px;text-align:left}
   .peek>span.p-view{flex-direction:row;align-items:center;gap:2px;flex:none;margin-left:auto;font-size:var(--fs-2);font-weight:650;color:var(--on-green-dim)}   /* the docked plate says what a tap on it does */
   .chev{display:block;flex:none;width:8px;height:8px;margin:4px 4px 0;border-left:2.5px solid;border-top:2.5px solid;transform:rotate(45deg)}   /* and that it opens upward */
   .peek .mini{--m:min(44px / (var(--un) * 1.2 + .4),40px / (var(--rows) * 2.4 + .4))}
@@ -787,6 +792,7 @@ const ARRIVE_MS = 1000;      // and a press on anything else that has only just 
                              // A new pay screen ignores its confirm button for this long, and a new order number its "Start a new order".
 const GIVE_MS = 2500;        // presses that keep coming keep being dropped, but never for longer than this: by then they are meant
 const REPEAT_MS = 500;       // a second press this soon on the same combo, toggle or plate chip is a double tap, not a second order
+const MEANT_MS = 600;        // after a line or a plate is taken off, a press elsewhere in that list still goes to what was there before the rest closed up
 const TWIN_MS = 300;         // the same for the remove button of a dish that is on the plate twice
 const DRAG_PX = 10;          // a finger that has moved this far is scrolling, not pressing
 const STALE_MS = 10000;      // a press reported with a time further back than this has a clock that cannot be trusted
@@ -1102,10 +1108,11 @@ const grouped = list => counted(list).map(([id, n]) => (n > 1 ? n + ' × ' : '')
 const priced = list => counted(list).map(([id, n]) => `<li><span>${n > 1 ? n + ' × ' : ''}${esc(ITEM[id].name)}</span><b>${inr(ITEM[id].price * n)}</b></li>`).join('');   // each dish at its menu price
 const has = (m, tier) => live().flatMap(x => x.pr.sets).filter(s => s.tier === tier && s.items.every(i => i.home === m)).length;
 
+const paidFor = () => !DEMO && S.pay !== 'counter' && (S.paying === 'sending' || S.paying === 'unsent');   // the money for this order has arrived, so nothing about it can change
 function bar() {
   const brand = `<button class="brand" data-a="home">${GLYPH}<span>Umami Journeys</span></button>`;
   if (S.view === 'done') return brand;
-  if (S.view === 'checkout') return brand + (S.paying === 'unsent' ? '' : '<button class="back" data-a="back">Back to the menu</button>') + '<button class="help" data-a="help">Help</button>';
+  if (S.view === 'checkout') return brand + (paidFor() ? '' : '<button class="back" data-a="back">Back to the menu</button>') + '<button class="help" data-a="help">Help</button>';
   return brand + `<nav class="seg" aria-label="Browse"><button data-a="home"${S.view !== 'dishes' ? ' aria-current="page"' : ''}>Journeys</button><button data-a="dishes"${S.view === 'dishes' ? ' aria-current="page"' : ''}>All dishes</button></nav>
     <button class="mode" data-a="mode" aria-label="${S.mode === 'in' ? 'Eating here. Change to take away' : 'Taking away. Change to eating here'}"><b>${S.mode === 'in' ? 'Eating here' : 'Taking away'}</b><span>Change</span></button>
     <button class="help" data-a="help">Help</button>`;
@@ -1175,7 +1182,7 @@ const VIEW = {
 
   checkout: () => { const t = totals(), B = beforePay(), M = {upi: 'UPI', card: 'Card', counter: 'At the counter'};
     const busy = S.paying === 'sending', unsent = S.paying === 'unsent', failed = S.paying === 'failed' || unsent, can = S.pay === 'counter' || DEMO || unsent;
-    const pairs = Math.floor(live().flatMap(x => x.pr.sets).filter(s => s.tier === 'journey').length / 2), fixed = unsent || (busy && !can);   // fixed: the money for this order has arrived, so nothing about it can change
+    const pairs = Math.floor(live().flatMap(x => x.pr.sets).filter(s => s.tier === 'journey').length / 2), fixed = paidFor();
     if (B.length) seen('B');
     // The one confirm button. It is drawn twice, in the pay panel on a wide screen and in the bar pinned to the bottom of a narrow one; only one shows.
     const act = can ? `<button class="pay gilt" data-a="paid"${busy ? ' aria-disabled="true"' : ''}>${busy ? 'Sending your order…' : failed ? 'Try again' : S.pay === 'counter' ? 'Place order' : 'Demo: mark as paid'}</button>`
@@ -1183,7 +1190,7 @@ const VIEW = {
     const oops = unsent ? "We have your payment, but your order didn't reach the kitchen. Don't pay again. Please try again, or ask at the counter."
       : can ? "We couldn't place your order. Please try again, or ask at the counter." : "That payment didn't go through. Please try again, or pay at the counter.";
     const off = S.pay === 'counter' ? ' off" aria-hidden="true' : '';
-    const under = DEMO ? `<p class="hint${off}">No payment provider is connected yet, so nothing is charged.</p>` : unsent ? '' : `<button class="link${off}" data-a="method" data-m="counter">Pay at the counter instead</button>`;
+    const under = DEMO ? `<p class="hint${off}">No payment provider is connected yet, so nothing is charged.</p>` : fixed ? '' : `<button class="link${off}" data-a="method" data-m="counter">Pay at the counter instead</button>`;
     const how = {   // a picture of what to do and a line of words. A message about what went wrong takes the place of the words, so it pushes nothing down.
       upi: [`<div class="qr"><span>The UPI QR for ${inr(t.price)} shows here</span></div>`, 'Scan it with any UPI app. This screen moves on when the payment arrives.'],
       card: [PIC.card, 'Tap or insert your card on the reader next to this screen.'],
@@ -1196,17 +1203,17 @@ const VIEW = {
       ${t.duo ? `<p class="duo"><span>Duo saving for ${pairs > 1 ? pairs * 2 : 'two'} Full Journeys</span><b class="pill hot">−${inr(t.duo)}</b></p>` : ''}
       ${B.length && !fixed ? `<div class="pb"><h2>Before you pay</h2>${B.map(s => `<div class="pb-row"><p>${s.text}</p><button class="n-go" data-a="extra" data-i="${s.i}" data-id="${s.key}" data-ids="${s.ids}">${addFor(s.cost)}</button></div>`).join('')}<button class="n-no" data-a="nob">No thanks</button></div>` : ''}
       </div><aside class="co-pay" aria-label="Payment"><p class="hint"><span>${S.mode === 'in' ? 'Eating here' : 'Taking away'}, ${plural(t.items, 'dish', 'dishes')}${S.mode === 'in' ? ` on ${plural(t.plates, 'plate')}` : ''}</span> ${fixed ? '' : '<button class="link" data-a="mode">Change</button>'}</p>
-      <h2>Pay <span>${inr(t.price)}</span></h2>${t.save ? `<span class="pill hot">You save ${inr(t.save)} on this order</span>` : ''}
+      <h2>${fixed ? 'Paid' : 'Pay'} <span>${inr(t.price)}</span></h2>${t.save ? `<span class="pill hot">You save ${inr(t.save)} on this order</span>` : ''}
       ${fixed ? '' : `<div class="tabs" role="group" aria-label="How to pay">${Object.keys(M).map(k => `<button class="tab" data-a="method" data-m="${k}" aria-pressed="${S.pay === k}">${M[k]}</button>`).join('')}</div>`}
       <div class="co-how">${Object.keys(how).map(k => `<div${k === S.pay ? '' : ' aria-hidden="true"'}>${fixed ? '' : how[k][0]}${failed && k === S.pay ? `<p class="oops" role="alert">${oops}</p>` : fixed ? '' : `<p>${how[k][1]}</p>`}</div>`).join('')}</div>
       <div class="co-act">${act}${under}</div></aside>
-      <div class="co-bar">${fixed ? `<span class="co-tot">Paid<b>${inr(t.price)}</b></span>` : `<button class="co-tot" data-a="how" aria-label="${inr(t.price)}, ${BY_WAY[S.pay]}. See or change how you pay">${failed ? can ? "Couldn't place your order" : "Payment didn't go through" : `<i>${BY_WAY[S.pay]}</i>`}<b>${inr(t.price)}</b></button>`}${act}</div></section>`; },
+      <div class="co-bar">${fixed ? `<span class="co-tot">${unsent ? 'Paid, not sent yet' : 'Paid'}<b>${inr(t.price)}</b></span>` : `<button class="co-tot" data-a="how" aria-label="${inr(t.price)}, ${BY_WAY[S.pay]}. See or change how you pay">${failed ? can ? "Couldn't place your order" : "Payment didn't go through" : `<i>${BY_WAY[S.pay]}</i>`}<b>${inr(t.price)}</b></button>`}${act}</div></section>`; },
 
   done: () => { const r = S.receipt;
-    return `<section class="done"><div class="d-num"><p class="d-k">Your order number</p><h1 tabindex="-1">${esc(String(r.no).padStart(3, '0'))}</h1></div>
+    return `<section class="done"><div class="d-num"><p class="d-k" aria-hidden="true">Your order number</p><h1 tabindex="-1" aria-label="Your order number: ${esc(String(r.no).padStart(3, '0'))}">${esc(String(r.no).padStart(3, '0'))}</h1></div>
       <div class="d-copy"><p class="d-l">${r.pay === 'counter' ? `Pay ${inr(r.total)} at the counter.` : DEMO ? `Demo payment of ${inr(r.total)}. Nothing was charged.` : `Paid ${inr(r.total)}.`} We'll call your number when ${r.mode !== 'in' ? 'your order is packed' : r.plates.length === 1 ? 'your plate is ready' : 'your plates are ready'}.</p>
       <ul class="d-list">${r.plates.map((p, k) => `<li>${mini(p.items)}<span><b>${r.plates.length > 1 ? `Plate ${k + 1}: ` : ''}${esc(p.deal)}</b><i>${grouped(p.items)}</i></span></li>`).join('')}</ul>
-      <button class="pay gilt" data-a="reset">Start a new order</button><p class="hint">A new order starts in <b id="auto">${plural(autoN, 'second')}</b>. Tap or click anywhere to keep this number on screen.</p></div></section>`; }
+      <button class="pay gilt" data-a="reset">Start a new order</button>${PHONE.matches ? '' : `<p class="hint">A new order starts in <b id="auto">${plural(autoN, 'second')}</b>. Tap or click anywhere to keep this number on screen.</p>`}</div></section>`; }
 };
 
 const BY_WAY = {upi: 'By UPI', card: 'By card', counter: 'At the counter'};
@@ -1242,6 +1249,7 @@ function panel() {
     + pr.sets.map(s => `<li class="line deal"><span class="l-n">${TIER[s.tier]} saving</span><b>−${inr(s.list - s.price)}</b></li>`).join('')
     + (one && t.duo ? `<li class="line deal"><span class="l-n">Duo saving</span><b>−${inr(t.duo)}</b></li>` : '');
   const what = pr.sets.length ? label(pr) + ' on ' : 'On ', mine = one ? 'your plate' : `Plate ${S.at + 1}`;
+  const homes = n ? new Set(n.add.map(i => i.home.country)) : [], what2 = n && n.add.length > 1 ? n.add.map(i => LABEL[i.course].toLowerCase()) : null;
   const names = n && n.add.map(i => esc(i.name)).join(' and '), how = n && (n.cost > 0 ? `for ${inr(n.cost)}` : n.cost ? `and pay ${inr(-n.cost)} less` : 'at no extra cost');
   const amt = one ? t.price : pr.price, save = one ? t.save : pr.save;
   // A plate with two rows of sections is drawn taller. While lines are being removed in the list under it (keepTall), the drawing keeps
@@ -1254,7 +1262,7 @@ function panel() {
     <div class="p-mid">
       ${pr.n ? '' : `<p class="hint">${one ? 'Your plate is empty.' : `Plate ${S.at + 1} is empty.`} Pick a journey to fill it in one tap, or add single dishes. The plate grows a section for every dish, as many as you like.</p>`}
       <ul class="lines"${keepTall && heldLines ? ` style="min-height:${heldLines}px"` : ''}>${lines}</ul>
-      ${n ? `<div class="nudge"><p data-a="peekn"><strong class="n-full">Add ${names} ${how}.</strong><strong class="n-dock">Make it ${A_TIER[n.tier]} ${how}: add ${names}.</strong><span class="n-why"> That makes ${A_TIER[n.tier]}, ${inr(n.worth - n.cost)} less than adding ${n.add.length > 1 ? 'them' : 'it'} separately.</span></p>
+      ${n ? `<div class="nudge"><p data-a="peekn"><strong class="n-full">Add ${names} ${how}.</strong><strong class="n-dock"><span class="n-lead">Make it ${A_TIER[n.tier].split(' ')[0]} </span>${TIER[n.tier]} ${how}: add <span class="n-name">${names}</span>${what2 ? `<span class="n-what">${n.tier === 'journey' || homes.size === 1 ? `the ${what2.join(' and ')}${n.tier === 'journey' ? '' : ' from ' + [...homes][0]}` : what2.map(x => 'a ' + x).join(' and ')}</span>` : ''}.</strong><span class="n-why"> That makes ${A_TIER[n.tier]}, ${inr(n.worth - n.cost)} less than adding ${n.add.length > 1 ? 'them' : 'it'} separately.</span></p>
         <div class="n-btns"><button class="n-go" data-a="nudge" data-id="${n.add.map(i => i.id).join(',')}" aria-label="Add ${names} ${how}">Add<span class="n-amt">${n.cost > 0 ? ' for ' + inr(n.cost) : ''}</span></button><button class="n-no" data-a="quiet">No thanks</button></div></div>` : t.items ? `<p class="on-plate" data-a="more"><span>${pr.n ? `<b>${what}${mine}:</b> ${grouped(pl.items)}` : `<b>${mine} is empty.</b> Pick a journey or add single dishes.`}</span></p>` : ''}
     </div>
     <div class="p-foot">${t.items ? `<div class="p-links">${pr.n ? '<button class="link" data-a="clear">Clear this plate</button>' : '<span></span>'}<button class="link" data-a="over">Start over</button></div>
@@ -1340,7 +1348,8 @@ function fit() {   // what depends on sizes on screen
   }
   root.setProperty('--dock', ((bar && bar.offsetHeight) || (docked ? side.offsetHeight : 0)) + 'px');   // the bar docked to the bottom edge: the toast and the focus keep clear of it
   root.setProperty('--gut', (menu.offsetWidth - menu.clientWidth) / 2 + 'px');                              // the scrollbar gutter either side of a pay screen
-  root.setProperty('--foot', ($('.p-foot')?.offsetHeight || 0) + 'px');                                      // the open sheet's footer
+  const foot = $('.p-foot')?.offsetHeight || 0;
+  root.setProperty('--foot', docked && !totals().items ? `calc(${foot}px - 4rem)` : foot + 'px');              // what the message sits on: the row with Pay, or the words of an empty plate
   document.querySelectorAll('.chips,.courses').forEach(row => {   // which edge of a sideways row hides more
     const a = row.getBoundingClientRect(), f = row.firstElementChild, l = row.lastElementChild;
     row.classList.toggle('less', !!f && f.getBoundingClientRect().left < a.left - 1);
@@ -1440,13 +1449,13 @@ function attract() {   // one pass through the journeys, then it rests on the fi
 /* ---------- idle, the "Still there?" dialog and the order-number countdown ---------- */
 function poke() {   // time in another tab or app is not idle time, paying is given longer than browsing, and an order on its way to the kitchen is left alone
   clearTimeout(idleT);
-  if (!S.started || S.view === 'done' || document.hidden || sending) return;
+  if (!S.started || S.view === 'done' || document.hidden || sending || S.paying === 'unsent') return;   // an order that is paid for is never cleared by itself
   idleT = setTimeout(() => ask('idle'), S.view === 'checkout' ? IDLE_PAY_MS : IDLE_MS);
 }
 // One dialog, three uses: the countdown before an untouched order clears (idle), the question behind "Start over" (over), and how to order (help).
 const HELP = `<ol><li>Pick a journey for a full five-course plate, or add single dishes from All dishes.</li><li>Your plate shows what you have chosen. Add or remove dishes any time before you pay.</li><li>Press Pay, choose how to pay, and wait for your order number to be called.</li></ol><p>Allergies, dietary needs or a question? Please ask at the counter.</p>`;
 const STILL = {idle: ['Still there?', 'Keep my order'], over: ['Start over?', 'Keep my order'], help: ['How to order', 'Close']};
-const drawStill = () => { $('#still-p').innerHTML = stillKind === 'idle' ? `This order clears in <b>${plural(stillN, 'second')}</b>.` : stillKind === 'over' ? 'This clears your order.' : HELP; };
+const drawStill = () => { $('#still-p').innerHTML = stillKind === 'idle' ? `<p>This order clears in <b>${plural(stillN, 'second')}</b>.</p>` : stillKind === 'over' ? '<p>This clears your order.</p>' : HELP; };
 function ask(kind) {
   const box = $('#still');
   if (box.hidden) asked = document.activeElement;
@@ -1461,9 +1470,9 @@ function ask(kind) {
   if (kind === 'idle') stillT = setInterval(() => { if (--stillN <= 0) return reset(); drawStill(); if (stillN === WARN_SAY_S) say(`This order clears in ${WARN_SAY_S} seconds.`); }, 1000);
 }
 const drawAuto = () => { const el = $('#auto'); if (el) el.textContent = plural(autoN, 'second'); };
-function hold() {   // the order number's countdown. It does not run while the page is in the background, so a number is never used up unseen.
+function hold() {   // the order number's countdown on a shared screen. It does not run while the page is in the background, nor on a phone, where the customer keeps the number.
   autoN = DONE_S; drawAuto(); clearInterval(autoT);
-  if (!document.hidden) autoT = setInterval(() => { if (--autoN <= 0) return reset(); drawAuto(); }, 1000);
+  if (!document.hidden && !PHONE.matches) autoT = setInterval(() => { if (--autoN <= 0) return reset(); drawAuto(); }, 1000);
 }
 function touch() {   // any touch or key press is someone being there
   poke();
@@ -1474,7 +1483,7 @@ function stir() { const now = performance.now(); if (now - stirAt > STIR_MS) { s
 function reset() {
   [stillT, autoT, cycle].forEach(clearInterval); [idleT, toastT].forEach(clearTimeout);
   S = init(S.no); rolled = {}; undoS = null; toHead = 0; lastTap = null; keepTall = false; sending = false; slots = []; firm(); free();
-  $('#toast').hidden = true; $('#still').hidden = true; $('#start').hidden = false;
+  $('#toast').hidden = true; $('#still').hidden = true; $('#start').hidden = false; $('#say').textContent = '';
   render(); $('#menu').scrollTop = 0; scrollTo(0, 0); attract();
   $('#start [data-a=start]').focus({preventScroll: true});
 }
@@ -1488,6 +1497,7 @@ function nextNo() {   // ponytail: a stand-in that survives a reload on this dev
 
 /* ---------- actions ---------- */
 const bare = pl => { if (!pl.items.length) delete pl.quiet; };   // "No thanks" was said about the dishes that were there, so it goes when they do
+const showOops = () => $('.oops')?.scrollIntoView({block: 'nearest', behavior: reduced ? 'auto' : 'smooth'});   // what went wrong comes into view, if it is not already
 const A = {
   start: d => { S.started = true; S.mode = d.m; S.t0 = Date.now(); S.taps = 1; clearInterval(cycle); $('#start').hidden = true; $('#s-tray').innerHTML = ''; toHead = 2; firm(); render(); $('#menu').scrollTop = 0; scrollTo(0, 0); poke();
     hist('replaceState', {view: 'home'}); },
@@ -1552,13 +1562,14 @@ const A = {
     if (S.view !== 'checkout') S.prev = S.view;
     nav('checkout'); pageAt = stamp();
   },
-  edit: d => nav('dishes', {at: +d.i}),
+  edit: d => { nav('dishes', {at: +d.i}); if (PHONE.matches) A.more(); },   // on a phone the plate itself opens, over the list to add from
   method: d => { S.pay = d.m; S.paying = ''; render(); },
   drop: d => {
-    const before = snap({view: 'checkout'}), n = live().findIndex(x => x.i === +d.i) + 1;
+    const before = snap({view: 'checkout'}), its = S.plates[+d.i]?.items, first = its && COURSES.flatMap(c => its.filter(id => ITEM[id].course === c))[0];
+    if (!first) return;
     S.plates.splice(+d.i, 1); if (!S.plates.length) S.plates.push({items: []}); S.at = 0;
     if (totals().items) render(); else { nav('home', null, false); hist('replaceState', {view: 'home'}); }   // an emptied order has no pay screen left to go back to
-    toast(`Removed Plate ${n}`, before);
+    toast(`Removed the plate with ${ITEM[first].name}`, before);   // by what was on it: the plates left behind take new numbers
   },
   extra: d => {
     const list = d.ids.split(',').filter(id => own(ITEM, id)), before = snap({view: 'checkout'});
@@ -1593,6 +1604,7 @@ const A = {
     // While the order is on its way nothing else can be pressed, the idle timer waits, and a warning or message already on screen is put away.
     const arrived = !DEMO && S.pay !== 'counter';   // the money is in: whatever happens next, the customer must not be asked for it again
     sending = true; S.paying = 'sending'; clearTimeout(idleT); if (!$('#still').hidden) A.awake(); hush(); render();
+    if (arrived) say('Payment received. Sending your order.');
     let res, err = null;
     try {
       res = await Promise.race([(window.UJ.submitOrder || submitOrder)(order), new Promise((_, no) => setTimeout(() => no(new Error(`no answer within ${SEND_MS / 1000} s`)), SEND_MS))]);
@@ -1601,7 +1613,7 @@ const A = {
     sending = false;
     if (err) {   // the order did not go: say so, keep everything, let them try again. No order number is used up.
       console.error('order hand-off failed', err);
-      S.paying = arrived ? 'unsent' : 'failed'; render(); poke();
+      S.paying = arrived ? 'unsent' : 'failed'; render(); poke(); showOops();
       return;
     }
     order.no = validNo(res?.no) ? res.no : nextNo();   // the number the receiving system gives back wins, if it is one
@@ -1610,7 +1622,7 @@ const A = {
     nav('done'); hold(); pageAt = stamp();
   },
   over: () => ask('over'),
-  awake: () => { clearInterval(stillT); $('#still').hidden = true; overlays(); poke(); shows(asked) ? asked.focus({preventScroll: true}) : $('#menu h1')?.focus(); },
+  awake: () => { clearInterval(stillT); $('#still').hidden = true; overlays(); poke(); asked !== document.body && shows(asked) ? asked.focus({preventScroll: true}) : $('#menu h1')?.focus(); },
   reset
 };
 // A dialog closes on the click, never on the press, so the tap that answers it cannot land on the page underneath.
@@ -1651,12 +1663,28 @@ function reach(x, y) {   // the controls that can be pressed within reach of a p
   }
   return out;
 }
+// Taking a line, a plate or an offer off moves the rest of its list. A quick press elsewhere in that list was aimed at what was there before the move, so it goes there.
+const LISTS = {remove: ['k', MEANT_MS], drop: ['i', MEANT_MS], extra: ['id', ARRIVE_MS]};   // which data attribute names the control, and for how long
+const spots = a => LISTS[a] && [...document.querySelectorAll(`[data-a=${a}]`)].filter(shows).map(el => ({n: el.dataset[LISTS[a][0]], r: el.getBoundingClientRect()}));
+const closed = (list, n) => list && list.filter(o => o.n !== n).map(o => +o.n > +n ? {...o, n: String(o.n - 1)} : o);   // lines and plates after the one that went are numbered one lower
+function meant(p, x, y, now, on) {   // the control such a press was aimed at, null if that has gone too, undefined if it is any other press
+  if (!p?.list || p.aimed || now - p.shown > LISTS[p.a][1] || Math.hypot(x - p.x, y - p.y) < TAP_PX || on.closest('#toast,#still,#bar,.co-bar,.p-head,.p-foot,.nudge')) return;
+  const o = p.list.find(o => inside(o.r, x, y));
+  return o && document.querySelector(`[data-a=${p.a}][data-${LISTS[p.a][0]}="${o.n}"]`);
+}
 const REPEAT = {journey: REPEAT_MS, trio: REPEAT_MS, mode: REPEAT_MS, pause: REPEAT_MS, plate: REPEAT_MS, again: REPEAT_MS, remove: TWIN_MS, drop: ARRIVE_MS, clear: ARRIVE_MS};
 // Moving about changes nothing on the order, so the message and its Undo stay up. Any other action puts them away.
 const KEEPS = ['undo', 'again', 'awake', 'help', 'home', 'go', 'dishes', 'course', 'well', 'more', 'peekn', 'mode', 'how'];
+function moved() {   // the customer is on another screen now: Undo puts the order back and leaves them there
+  if (!undoS) return;
+  const {view, cid, back, ...order} = JSON.parse(undoS);
+  undoS = JSON.stringify(order); $('#toast-again').hidden = true; $('#toast').classList.remove('alt');
+}
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-a]'), a = b && b.dataset.a, now = when(e), x = e.clientX, y = e.clientY, p = lastTap;
   if (sending) return;
+  const now = when(e), x = e.clientX, y = e.clientY, p = lastTap, old = e.detail ? meant(p, x, y, now, e.target) : undefined;
+  if (old === null) return;
+  const b = old || e.target.closest('[data-a]'), a = b && b.dataset.a;
   if (!a || !A[a]) { if (!e.target.closest('.p-mid')) ease(); return; }   // a press outside the list being edited: the list settles
   if (b.id === 'still' && e.target !== b && stillKind !== 'idle') return;   // the words of a dialog are to be read; only the idle warning takes a press anywhere as an answer
   if (S.paying === 'unsent' && S.view === 'checkout' && !['paid', 'help', 'awake', 'reset'].includes(a)) return;   // paid for, so it can only be sent
@@ -1670,17 +1698,15 @@ document.addEventListener('click', e => {
     if (pageAt && (a === 'paid' ? S.view === 'checkout' : S.view === 'done') && early(pageAt, now, ARRIVE_MS)) return;   // a pay screen or an order number that has only just come up
   }
   if (!KEEPS.includes(a)) hush();
+  const list = e.detail && LISTS[a] ? closed(old ? p.list : spots(a), b.dataset[LISTS[a][0]]) : null;
   const d = b.dataset, from = S.view + S.cid, key = b.closest('#menu') && !d.rel ? keyOf(b) : '', top = topOf(b), was = screenNow(), near = e.detail ? reach(x, y) : [];
   keepTall = !!e.detail && a === 'remove';   // the list keeps its height while lines are removed under a pointer; the keyboard's focus follows the lines by itself
   if (keepTall) { heldLines = Math.max(heldLines, $('.lines').offsetHeight); heldSide = S.open ? Math.max(heldSide, $('#side').offsetHeight) : 0; } else free();
   A[a](d);
-  if (undoS && KEEPS.includes(a) && a !== 'again' && from !== S.view + S.cid) {   // the customer has moved on: Undo puts the order back and leaves them where they are
-    const {view, cid, back, ...order} = JSON.parse(undoS);
-    undoS = JSON.stringify(order); $('#toast-again').hidden = true;
-  }
+  if (KEEPS.includes(a) && a !== 'again' && from !== S.view + S.cid) moved();
   if (key && was === screenNow()) settle(key, top);
   trim();
-  lastTap = e.detail ? {...stamp(), x, y, id, a, near} : null;
+  lastTap = e.detail ? {...stamp(), x, y, id, a, near, list} : null;
   place(match(keyOf(b)) || (b.isConnected ? b : null), e.detail ? [x, y] : null);
 });
 $('#side').addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') ease(); });   // the pointer has left the list: it settles to its own height
@@ -1701,10 +1727,10 @@ addEventListener('popstate', e => {   // the browser's Back and Forward move bet
   if (!$('#still').hidden || sending || S.paying === 'unsent') return hist('pushState', {view: S.view, cid: S.cid, course: S.course});   // not now: the browser is put back in step with the screen
   const st = e.state && e.state.o === S.t0 ? e.state : {view: 'home'};
   const ok = own(VIEW, st.view) && st.view !== 'done' && !(st.view === 'checkout' && !totals().items) && !(st.view === 'country' && !own(BY, st.cid));
-  hush(); if (S.paying === 'failed') S.paying = '';
+  moved(); if (S.paying === 'failed') S.paying = '';
   nav(ok ? st.view : 'home', {cid: own(BY, st.cid) ? st.cid : S.cid, course: st.view === 'dishes' && COURSES.includes(st.course) ? st.course : S.course}, false);
 });
-PHONE.addEventListener('change', () => { keepTall = false; firm(); free(); render(); scrollTo(0, 0); });   // an open sheet does not outlive a turn to a wide screen, nor does the page's scroll position
+PHONE.addEventListener('change', () => { keepTall = false; firm(); free(); render(); scrollTo(0, 0); if (S.view === 'done') hold(); });   // an open sheet does not outlive a turn to a wide screen, nor does the page's scroll position
 addEventListener('resize', fit);
 document.fonts?.ready.then(fit);
 try { history.scrollRestoration = 'manual'; } catch {}   // every screen starts at its top, and Back under a dialog leaves the page behind it where it was
@@ -1747,7 +1773,7 @@ function selfCheck() {
 const waiting = () => S.view === 'checkout' && S.pay !== 'counter' && !sending && S.paying !== 'unsent';
 window.UJ = {selfCheck, priceOf, totals, MENU, state: () => S,
   paid: amount => { if (waiting() && (amount == null || amount === totals().price)) A.paid(); },
-  payFailed: () => { if (waiting()) { S.paying = 'failed'; render(); } }};
+  payFailed: () => { if (waiting()) { S.paying = 'failed'; render(); showOops(); } }};
 
 /* ---------- boot (keeps the order across a reload, and across a republish in the viewer) ---------- */
 function revive(d) {   // an order carried over: every field is checked, and whatever no longer makes sense falls back to a fresh order's value
@@ -1775,7 +1801,7 @@ const boot = d => {
     mem('sessionStorage', 'uj-order', null);
     S = init(41); $('#start').hidden = false; render();
   }
-  if (!S.started) attract(); else if (S.view === 'done') hold(); else poke();
+  if (!S.started) attract(); else if (S.view === 'done') hold(); else { poke(); showOops(); }
 };
 window.claude?.hot?.snapshot?.(() => S);
 if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data);
