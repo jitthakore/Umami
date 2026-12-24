@@ -461,13 +461,12 @@ p{text-wrap:pretty}
    It sits centred at the foot of the menu, above any bar docked to the bottom edge (--dock). If that would put it over the control that raised it,
    or over the control the keyboard has moved to, it goes to the top of the menu instead (.up, set by place()). ---------- */
 .toast{position:fixed;z-index:6;left:calc((100% - clamp(290px,33vw,28.75rem)) / 2);translate:-50% 0;bottom:calc(var(--dock,0px) + 24px);display:flex;align-items:center;gap:4px 12px;max-width:min(34rem,calc(100vw - 48px));padding:4px 6px 4px 18px;border-radius:var(--pill);background:var(--ink);color:var(--ivory);font-weight:600;line-height:1.25;box-shadow:0 0 0 1.5px rgba(248,244,234,.45),0 10px 28px rgba(11,31,23,.28)}
-.toast{pointer-events:none}   /* only its buttons take a press; a press on its words reaches whatever lies under them */
-.toast button{pointer-events:auto}
+.toast:has(#toast-again:not([hidden])){width:min(32rem,calc(100vw - 48px))}   /* one width for every journey's name, so "Another" stays under the pointer from one pick to the next */
 .toast.up{top:calc(var(--bar,0px) + 10px);bottom:auto}
 .toast :focus-visible{outline-offset:-3px}
 .app.paying .toast{left:50%}
 @media (min-width:1001px){.app.paying .toast{left:calc(50% - clamp(10.625rem,19vw,15rem) - 12px)}}   /* beside the pay panel, over the order */
-.toast span{min-width:0;padding:10px 0}
+.toast span{flex:1;min-width:0;padding:10px 0}
 .toast button{flex:none;min-height:44px;padding:0 16px;border-radius:var(--pill);font-weight:700;color:var(--mustard)}
 
 .scrim,.peek{display:none}
@@ -584,6 +583,7 @@ p{text-wrap:pretty}
   .side.open :is(.stagewrap,.p-foot){touch-action:none}   /* and a drag that starts on the sheet's fixed parts moves nothing, in browsers that would still scroll a locked page */
   .side.open .p-head{touch-action:pan-x}
   .toast,.app.paying .toast{left:12px;right:12px;bottom:calc(var(--dock,0px) + 10px);max-width:none;translate:none}
+  .toast:has(#toast-again:not([hidden])){width:auto}
   .toast.up{top:8px}
   html.sheet .toast{top:4px;bottom:auto}
   html.sheet #toast-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* one line, so it clears the sheet's Close button */
@@ -719,6 +719,7 @@ const DONE_S = 45;           // seconds the order number stays up; a touch, a ke
 const SEND_MS = 20000;       // how long the order hand-off may take before the customer is told it did not go through. ponytail: a slow hand-off may still arrive, so the receiving system should refuse the same order twice
 const TOAST_MS = 8000;       // how long the line with Undo stays up
 const TAP_PX = 40;           // how close two presses must be to count as the same spot
+const SPOT_PX = 20;          // and how close to be the very same one, where a tap after an Add still means that dish though the list has moved
 const TAP_MS = 400;          // in the same spot, a press on the order line that slid up into the place of the one just removed is dropped for this long
 const TURN_MS = 700;         // so is a press on anything a change of screen put there
 const ARRIVE_MS = 1000;      // and a press on anything else that has only just arrived there: Pay under an Add button, the next offer under the one just taken. Every dropped press starts the wait again.
@@ -1205,17 +1206,17 @@ function roll() {   // count prices up or down so a deal landing is visible
 /* ---------- feedback that outlives a redraw: one spoken line, one toast with Undo ---------- */
 function say(text) { const el = $('#say'); el.textContent = ''; setTimeout(() => { el.textContent = text; }, 40); }
 const snap = more => JSON.stringify({plates: S.plates, at: S.at, skip: S.skip, ...more});   // the order as it stands, for Undo to put back
-function toast(text, undo, again) {   // says what happened and offers to put the order back as it was; again adds a second answer (another pick, after Surprise me)
+function toast(text, undo) {   // says what happened and offers to put the order back as it was
   const t = $('#toast');
   undoS = undo;
-  $('#toast-t').textContent = text; $('#toast-again').hidden = !again; t.classList.remove('up'); t.hidden = false;
+  $('#toast-t').textContent = text; $('#toast-again').hidden = true; t.classList.remove('up'); t.hidden = false;
   say(text);
   const end = () => { if (keyed || t.contains(document.activeElement)) toastT = setTimeout(end, TOAST_HOLD_MS); else hush(); };   // it stays while the keyboard is in use: Undo is many Tab presses away
   clearTimeout(toastT); toastT = setTimeout(end, TOAST_MS);
 }
 function place(el, pt) {   // the toast never lies on the control that raised it, the point just pressed, or the control the keyboard moved to
   const t = $('#toast');
-  if (t.hidden || S.open) return;
+  if (t.hidden || S.open || t.contains(el)) return;   // a press on one of its own buttons leaves it where it is
   t.classList.remove('up');
   const r = t.getBoundingClientRect(), c = el && shows(el) && el.getBoundingClientRect();
   if ((c && r.left < c.right + 8 && r.right > c.left - 8 && r.top < c.bottom + 8 && r.bottom > c.top - 8)
@@ -1332,7 +1333,7 @@ const hist = (how, st) => { try { history[how]({...st, o: S.t0}, ''); } catch {}
 function nav(view, patch, push = true) {
   if (push && view !== 'done' && (view !== S.view || (patch && patch.cid && patch.cid !== S.cid)))
     hist('pushState', {view, cid: (patch && patch.cid) || S.cid, course: (patch && patch.course) || S.course});
-  Object.assign(S, patch, {view, open: false}); toHead = toHead || 1; firm();
+  Object.assign(S, patch, {view, open: false}); toHead = toHead || 1; keepTall = false; firm(); free();
   render(); $('#menu').scrollTop = 0; scrollTo(0, 0); poke(); arrive();
 }
 function arrive(from) {   // the new screen's entrance; from is the point a journey opens out from
@@ -1436,8 +1437,8 @@ const A = {
   },
   again: () => {   // the surprise goes back and another is picked; Undo still returns to the order as it was before the first
     if (!undoS) return;
-    const keep = undoS, d = JSON.parse(keep);
-    Object.assign(S, {plates: d.plates, at: d.at, skip: d.skip}); A.lucky(null, keep);
+    const keep = undoS, d = JSON.parse(keep), up = $('#toast').classList.contains('up');
+    Object.assign(S, {plates: d.plates, at: d.at, skip: d.skip}); A.lucky(null, keep); $('#toast').classList.toggle('up', up);
   },
   nudge: () => { const n = nudge(S.plates[S.at], S.at); if (n) { S.taken++; add(n.add.map(i => i.id)); } },
   quiet: () => { S.plates[S.at].quiet = true; render(); },
@@ -1501,7 +1502,7 @@ const A = {
     // ponytail: id stays the same when the customer tries again, so the receiving system can refuse an order it already has
     const order = {id: `${S.t0}-${S.no}`, mode: S.mode, pay: S.pay, total: t.price, saved: t.save, duo: t.duo, plates: live().map(x => ({deal: label(x.pr), price: x.pr.price, items: [...x.pl.items]}))};
     // While the order is on its way nothing else can be pressed, the idle timer waits, and a warning or message already on screen is put away.
-    sending = true; S.paying = 'sending'; clearTimeout(idleT); clearInterval(stillT); $('#still').hidden = true; hush(); render();
+    sending = true; S.paying = 'sending'; clearTimeout(idleT); if (!$('#still').hidden) A.awake(); hush(); render();
     let res, err = null;
     try {
       res = await Promise.race([(window.UJ.submitOrder || submitOrder)(order), new Promise((_, no) => setTimeout(() => no(new Error(`no answer within ${SEND_MS / 1000} s`)), SEND_MS))]);
@@ -1551,15 +1552,16 @@ function reach(x, y) {   // the controls that can be pressed within reach of a p
   }
   return out;
 }
-const REPEAT = {journey: REPEAT_MS, trio: REPEAT_MS, mode: REPEAT_MS, remove: TWIN_MS, drop: ARRIVE_MS, clear: ARRIVE_MS};
+const REPEAT = {journey: REPEAT_MS, trio: REPEAT_MS, mode: REPEAT_MS, again: REPEAT_MS, remove: TWIN_MS, drop: ARRIVE_MS, clear: ARRIVE_MS};
 document.addEventListener('click', e => {
   let b = e.target.closest('[data-a]'), again = null;
   const now = when(e), x = e.clientX, y = e.clientY, p = lastTap, same = e.detail && p && Math.hypot(x - p.x, y - p.y) < TAP_PX;
   if (sending) return;
-  // The list was moved clear of the docked plate, so the dish just added is no longer under the finger: a press on the plate in that spot still means "one more".
-  if (same && p.moved && p.a === 'add' && now - p.shown < ARRIVE_MS && e.target.closest?.('#side')) { b = match(p.key); again = p; if (!b) { p.shown = now; return; } }
+  // The list was moved clear of the docked plate, so the dish just added is no longer under the finger: a press on the plate in that very spot still means "one more".
+  if (same && p.moved && p.a === 'add' && now - p.shown < ARRIVE_MS && Math.hypot(x - p.x, y - p.y) < SPOT_PX && e.target.closest?.('#side')) { b = match(p.key); again = p; if (!b) { p.shown = now; return; } }
   const a = b && b.dataset.a;
   if (!a || !A[a]) return;
+  if (b.id === 'still' && e.target !== b && stillKind !== 'idle') return;   // the words of a dialog are to be read; only the idle warning takes a press anywhere as an answer
   const id = ident(b);
   if (same && !again) {
     const wait = id === p.id ? REPEAT[a] || 0
@@ -1575,7 +1577,7 @@ document.addEventListener('click', e => {
   if ((a === 'reset' || a === 'home') && S.view === 'done' && now - doneAt < ARRIVE_MS) { doneAt = now; return; }    // so has the order number: a tap meant for the confirm button must not clear it
   if (a !== 'undo' && a !== 'again') hush();
   const d = b.dataset, key = b.closest('#menu') && !d.rel ? keyOf(b) : '', top = b.getBoundingClientRect().top, was = screenNow(), near = again ? again.near : e.detail ? reach(x, y) : [];
-  keepTall = !!b.closest('.p-mid');
+  keepTall = !!e.detail && !!b.closest('.p-mid');   // only under a pointer: the keyboard's focus follows the lines by itself
   if (keepTall) { heldLines = Math.max(heldLines, $('.lines')?.offsetHeight || 0); heldSide = S.open ? Math.max(heldSide, $('#side').offsetHeight) : 0; } else free();
   A[a](d);
   const turn = was !== screenNow(), moved = (!!key && !turn && settle(key, top)) || !!again;
@@ -1604,7 +1606,7 @@ addEventListener('popstate', e => {   // the browser's Back and Forward move bet
   hush(); if (S.paying === 'failed') S.paying = '';
   nav(ok ? st.view : 'home', {cid: own(BY, st.cid) ? st.cid : S.cid, course: st.view === 'dishes' && COURSES.includes(st.course) ? st.course : S.course}, false);
 });
-PHONE.addEventListener('change', () => { firm(); render(); scrollTo(0, 0); });   // an open sheet does not outlive a turn to a wide screen, nor does the page's scroll position
+PHONE.addEventListener('change', () => { keepTall = false; firm(); free(); render(); scrollTo(0, 0); });   // an open sheet does not outlive a turn to a wide screen, nor does the page's scroll position
 addEventListener('resize', fit);
 document.addEventListener('scroll', trim, {capture: true, passive: true});
 
