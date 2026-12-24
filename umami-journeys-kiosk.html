@@ -8,7 +8,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%230C4A35'/%3E%3Cg fill='%23E0AA1F'%3E%3Crect x='6' y='13' width='13' height='14' rx='2'/%3E%3Crect x='21' y='13' width='6' height='6' rx='1.5'/%3E%3Crect x='21' y='21' width='6' height='6' rx='1.5'/%3E%3Crect x='29' y='21' width='5' height='6' rx='1.5'/%3E%3Ccircle cx='31.5' cy='16' r='3'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 /* The fonts ship beside the page (assets/fonts), so a slow or blocked font server can never hold up the first paint.
-   The second source is the same file on Google's server, for when this page is opened on its own without that folder. */
+   The second source is the same file on Google's server, for when this page is opened on its own without that folder;
+   the browser then logs the files it did not find before it falls back to them. */
 @font-face{font-family:'Rozha One';font-style:normal;font-weight:400;font-display:swap;
   src:url(assets/fonts/rozha-one-400-latin.woff2) format('woff2'),url(https://fonts.gstatic.com/s/rozhaone/v17/AlZy_zVFtYP12Zncg2kRcn35.woff2) format('woff2');
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -29,6 +30,7 @@
   --ivory:#F8F4EA; --card:#FFFFFF; --ink:#0B1F17; --ink-dim:#56685F; --rule:rgba(11,31,23,.14); --wash:rgba(11,31,23,.06);
   --green:#0C4A35; --green-rise:#17604A; --on-green:#F8F4EA; --on-green-dim:#B5CFC2; --rule-green:rgba(248,244,234,.2);
   --mustard:#E0AA1F; --ruby:#B5123E;
+  --edge:#767F76; --edge-green:#9AB0A2;   /* the outline of a control that has no strong fill to show where it ends: at least 3:1 against what it sits on */
   --display:'Rozha One','Bodoni 72','Didot','Playfair Display',Georgia,serif;
   --body:'Anek Latin',system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif;
   /* One type scale, in rem so it follows the reader's own text size: 13, 14, 15, 16, 17 (body), 18, 21, 24, 27 and 34 px at the usual setting.
@@ -62,23 +64,29 @@ p{text-wrap:pretty}
 .app.paying{grid-template:"bar" auto "menu" minmax(0,1fr) / minmax(0,1fr)}
 .app.paying .side{display:none}
 .bar{grid-area:bar;display:flex;align-items:center;gap:10px 14px;padding:14px max(24px,(100% - 97.5rem) / 2) 10px;flex-wrap:wrap;container-type:inline-size}
-.app:has(.co) .bar{padding-inline:max(24px,(100% - 73.75rem) / 2)}   /* the order page is a narrower column; the brand lines up with it */
+/* The pay screens keep a scrollbar gutter on both sides (--gut), so their content sits centred; the bar is inset by the same amount and the brand lines up with the page under it. */
+.app.paying .bar{padding-inline:max(24px + var(--gut,0px),(100% - 97.5rem) / 2)}
+.app:has(.co) .bar{padding-inline:max(24px + var(--gut,0px),(100% - 73.75rem) / 2)}   /* the order page is a narrower column */
 /* The menu is positioned, so text kept for screen readers stays inside its scroll area and never stretches the page.
    --slack is room held at its end, so a list that gets shorter is not pulled out from under a finger. */
-.menu{grid-area:menu;position:relative;overflow-y:auto;padding:6px 24px calc(24px + var(--slack,0px));scroll-padding:72px 0 12px;container-type:inline-size;scrollbar-color:var(--rule) transparent;scrollbar-width:thin}
-.app.paying .menu{padding-bottom:0;scroll-padding-bottom:calc(var(--dock,0px) + 14px);scrollbar-gutter:stable both-edges}   /* the order page ends flush, for the bar pinned to its bottom edge on narrower screens */
+.menu{grid-area:menu;position:relative;overflow-y:auto;padding:6px 24px calc(24px + var(--slack,0px));container-type:inline-size;scrollbar-color:var(--rule) transparent;scrollbar-width:thin}
+.app.paying .menu{padding-bottom:var(--slack,0px);scrollbar-gutter:stable both-edges}   /* the order page ends flush, for the bar pinned to its bottom edge on narrower screens */
+/* A control that takes the focus is scrolled clear of whatever is pinned over the list: the course tabs above it, a docked plate or pay bar below it (--dock).
+   The room is asked for by the controls in the list, never by the pinned ones, so focusing those moves nothing. */
+.menu :is(button,[tabindex]):not(.courses *,.co-bar *){scroll-margin:72px 0 calc(var(--dock,0px) + 14px)}
 .menu>*{max-width:97.5rem;margin-inline:auto}   /* on very wide screens the menu stays one readable column */
 .side{grid-area:side;display:flex;flex-direction:column;min-height:0;background:var(--green);color:var(--on-green)}
 
 .brand{display:flex;align-items:center;gap:10px;font:400 var(--fs-8)/1 var(--display);margin-right:auto}
 .glyph{width:42px;height:21px;flex:none;color:var(--green)}
-.bar .brand{min-height:44px}
-.seg{display:flex;padding:4px;border-radius:var(--pill);background:var(--wash)}
-.seg button{min-height:44px;padding:0 18px;border-radius:var(--pill);font-weight:650;color:var(--ink-dim)}
+.bar .brand{min-height:2.75rem}
+.seg{display:flex;padding:4px;border-radius:var(--pill);background:var(--wash);box-shadow:inset 0 0 0 1.5px var(--edge)}
+.seg button{min-height:2.75rem;padding:0 18px;border-radius:var(--pill);font-weight:650;color:var(--ink-dim)}
 .seg [aria-current=page]{background:var(--green);color:var(--on-green)}
-.mode{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 6px 0 16px;border-radius:var(--pill);box-shadow:inset 0 0 0 1.5px var(--rule)}
+.mode{display:flex;align-items:center;gap:10px;min-height:3rem;padding:0 6px 0 16px;border-radius:var(--pill);box-shadow:inset 0 0 0 1.5px var(--edge)}
 .mode b{font-weight:650}
 .mode span{font-size:var(--fs-2);color:var(--ink-dim);padding:4px 12px;border-radius:var(--pill);background:var(--wash)}
+.help{min-height:2.75rem;padding:0 16px;border-radius:var(--pill);font-weight:650;color:var(--ink-dim);box-shadow:inset 0 0 0 1.5px var(--edge)}
 
 .lead{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
 .lead h1{font:400 clamp(1.875rem,3vw,2.5rem)/1.05 var(--display)}
@@ -100,6 +108,7 @@ p{text-wrap:pretty}
 .t-title{font:400 clamp(1.1875rem,2.3cqw,2rem)/1.04 var(--display);text-wrap:balance}
 .t-price{margin-top:auto;display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap}
 .t-price b{padding:5px 14px;border-radius:var(--pill);background:var(--mustard);font:700 semi-expanded clamp(1.125rem,1.7cqw,1.5rem)/1.2 var(--body);font-variant-numeric:tabular-nums}
+.t-save{font-style:normal;font-weight:650;font-size:var(--fs-2);color:var(--ruby)}   /* said quietly on each tile: the page's first line already makes the offer */
 .lucky .t-country{color:var(--ink)}
 .lucky .t-price{font-weight:600;font-size:var(--fs-3);line-height:1.3}
 
@@ -122,7 +131,7 @@ p{text-wrap:pretty}
 .h-plate{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .h-plate .mini{--m:clamp(1.875rem,7cqw,3.625rem)}
 .h-plate p{max-width:42ch;font-size:var(--fs-3);line-height:1.35;color:var(--ink-dim)}
-.back{align-self:flex-start;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border-radius:var(--pill);font-weight:650;box-shadow:inset 0 0 0 1.5px currentColor}
+.back{align-self:flex-start;display:flex;align-items:center;gap:8px;min-height:2.75rem;padding:0 16px 0 12px;border-radius:var(--pill);font-weight:650;box-shadow:inset 0 0 0 1.5px currentColor}
 .back::before{content:"";width:9px;height:9px;border-left:2.5px solid;border-bottom:2.5px solid;transform:rotate(45deg);margin-left:4px}
 .c-country{font-weight:650;color:var(--ink-dim)}
 .c-title{font:400 clamp(1.75rem,7.4cqw,3.75rem)/1 var(--display);text-wrap:balance}
@@ -182,7 +191,7 @@ p{text-wrap:pretty}
 .r-buy{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 
 .rows h2{font:650 var(--fs-4)/1.3 var(--body);color:var(--ink-dim);padding:6px 0 8px}
-.singles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(28rem,100%),1fr));gap:0 24px}
+.singles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(31rem,100%),1fr));gap:0 24px}   /* wide enough that a dish's words keep a readable column beside its price and counter */
 .dish{display:grid;grid-template:1fr auto / auto minmax(0,1fr);gap:8px 14px;align-items:start;padding:10px 12px 10px 10px;border-radius:var(--r-1);background:var(--card);box-shadow:0 0 0 1px var(--rule)}
 .dish.on{box-shadow:0 0 0 2px var(--mustard)}
 .slot{position:relative;width:4.125rem;height:4.125rem;border-radius:50%;background:var(--plate);box-shadow:0 0 0 1.5px var(--mustard)}
@@ -199,8 +208,10 @@ p{text-wrap:pretty}
 .qty{display:inline-flex;align-items:center;border-radius:var(--pill);background:var(--green);color:var(--on-green)}
 .qty button{width:2.75rem;height:2.875rem;border-radius:var(--pill);font-size:var(--fs-7);font-weight:700;line-height:1;transition:transform .12s}
 .qty button:active{transform:scale(.88)}
-/* The count adds one as well. With the plus beside it, it covers exactly the spot the Add button had, so a second tap there adds a second and never lands on the minus. */
-.qty b{align-self:stretch;display:grid;place-items:center;min-width:1.875rem;cursor:pointer;font:700 var(--fs-5)/1 var(--body);font-variant-numeric:tabular-nums}
+/* The count and the plus are one button. It covers exactly the spot the Add button had, so a second tap there adds a second and never lands on the minus. */
+.qty .q-add{display:flex;align-items:center;width:auto}
+.qty b{display:grid;place-items:center;min-width:1.875rem;font:700 var(--fs-5)/1 var(--body);font-variant-numeric:tabular-nums}
+.q-add i{width:2.75rem;font-style:normal;text-align:center}
 .dish.sm{grid-template:auto / auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:9px 0;border-radius:0;background:none;box-shadow:none;border-top:1px solid var(--rule)}
 .dish.sm .slot{width:2.875rem;height:2.875rem}
 .dish.sm h3{font-size:var(--fs-4)}
@@ -217,8 +228,8 @@ p{text-wrap:pretty}
 .diet.nonveg{color:#8B4513}.diet.nonveg::after{inset:8%;clip-path:polygon(50% 8%,94% 90%,6% 90%)}
 
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.tab{min-height:46px;padding:0 20px;border-radius:var(--pill);font-weight:650;background:var(--wash);color:var(--ink-dim)}
-.tab[aria-pressed=true]{background:var(--green);color:var(--on-green)}
+.tab{min-height:2.875rem;padding:0 20px;border-radius:var(--pill);font-weight:650;background:var(--wash);color:var(--ink-dim);box-shadow:inset 0 0 0 1.5px var(--edge)}
+.tab[aria-pressed=true]{background:var(--green);color:var(--on-green);box-shadow:none}
 .courses{position:sticky;top:-6px;z-index:2;margin:0 -24px 6px;padding:6px 24px;background:var(--ivory)}   /* the course tabs stay in reach however far the list has scrolled; -6px takes back the menu's own top padding, so no list shows above them */
 .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(20rem,100%),1fr));gap:8px}
 
@@ -232,36 +243,49 @@ p{text-wrap:pretty}
 .chips::before{left:-6px;margin-right:-40px;background:linear-gradient(90deg,var(--fade),transparent)}
 .chips::after{right:-6px;margin-left:-40px;background:linear-gradient(270deg,var(--fade),transparent)}
 .chips.less::before,.chips.more::after{visibility:visible}
-.pchip{min-height:44px;min-width:44px;padding:0 13px;border-radius:var(--pill);font-weight:650;font-size:var(--fs-3);color:var(--on-green-dim);box-shadow:inset 0 0 0 1.5px var(--rule-green)}
+.pchip{min-height:2.75rem;min-width:2.75rem;padding:0 13px;border-radius:var(--pill);font-weight:650;font-size:var(--fs-3);color:var(--on-green-dim);box-shadow:inset 0 0 0 1.5px var(--edge-green)}
 .pchip[aria-pressed=true]{background:var(--on-green);color:var(--ink);box-shadow:none}
 .pchip.new{padding:0;font-size:var(--fs-7);line-height:1;border:1.5px dashed color-mix(in srgb,var(--on-green) 45%,transparent);box-shadow:none}
 .more-btn{display:none}
-.stagewrap{container-type:inline-size;flex:none}
-.stage{--h:min(60cqw,var(--hmax,16.875rem),34vh);position:relative;height:calc(var(--h) + var(--n,0) * 10px + var(--x,0) * 44px);perspective:1100px;perspective-origin:50% 12%}
-.p-mid{position:relative;flex:1;min-height:0;overflow-y:auto;padding:0 18px 8px;scroll-padding:8px 0;display:flex;flex-direction:column;gap:10px;scrollbar-color:var(--rule-green) transparent;scrollbar-width:thin}   /* positioned, so the list paints over the plate's shadow */
-.p-mid:has(.nudge){scroll-padding-bottom:9.5rem}
+.stagewrap{container-type:inline-size;flex:none;overflow-x:clip}
+/* The room for the plates stacked under it (--n) and for a second row of sections (--x) follows the plate's own size, on a phone and on a wall screen alike. */
+.stage{--h:min(60cqw,var(--hmax,16.875rem),34vh);position:relative;height:calc(var(--h) * (1.04 + var(--n,0) * .055 + var(--x,0) * .17));perspective:1100px;perspective-origin:50% 12%}
+.p-mid{position:relative;flex:1;min-height:0;overflow-y:auto;padding:.5rem 18px 8px;scroll-padding:8px 0;display:flex;flex-direction:column;gap:10px;scrollbar-color:var(--rule-green) transparent;scrollbar-width:thin}   /* positioned, so the list paints over the plate's shadow */
+.p-mid .x{scroll-margin-bottom:var(--nh,0px)}   /* a line that takes the focus is scrolled clear of a suggestion pinned over the end of the list */
 .p-mid>.hint{font-size:var(--fs-4)}
 .nudge,.pb{padding:11px 14px 9px;border-radius:var(--r-1);font-size:var(--fs-3);line-height:1.35}
 .nudge strong{font-weight:700}
 .nudge{background:var(--green-rise);color:var(--on-green)}   /* an offer is a quiet row under the dishes; the one filled button in the panel is Pay */
-.p-mid>.nudge{position:sticky;bottom:-8px;z-index:1;flex:none;box-shadow:0 -10px 8px -4px var(--green)}   /* it keeps to the foot of the list, in view however long the list is */
+/* It keeps to the foot of the list, in view however long the list is; the band of panel colour around it hides what scrolls behind its corners.
+   Where too little of the list would show above it (.loose, set by fit()), it is not pinned and sits at the end of the list. */
+.p-mid>.nudge{position:sticky;bottom:-8px;z-index:1;flex:none;box-shadow:0 0 0 8px var(--green)}
+.p-mid>.nudge.loose{position:static;box-shadow:none}
 .n-dock{display:none}
+/* Its short form (.brief, set by fit() where height is scarce: the panel on a screen up to 800 px tall, and the plate docked to the bottom of a phone):
+   one row, the deal and its price first, then the two answers. */
+.nudge.brief{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 12px;font-size:var(--fs-2);line-height:1.25}
+.nudge.brief p{flex:1;min-width:0}
+.nudge.brief :is(.n-full,.n-why,.n-amt){display:none}
+.nudge.brief .n-dock{display:inline}
+.nudge.brief .n-btns{flex:none;flex-wrap:nowrap;gap:0 2px;margin:0}
+.nudge.brief .n-go{padding:0 14px}
 .n-btns{display:flex;align-items:center;gap:4px 16px;flex-wrap:wrap;margin-top:7px}
-.n-go{min-height:44px;padding:0 18px;border-radius:var(--pill);font-weight:700;box-shadow:inset 0 0 0 1.5px currentColor}
+.n-go{min-height:2.75rem;padding:0 18px;border-radius:var(--pill);font-weight:700;box-shadow:inset 0 0 0 1.5px currentColor}
 .pb .n-go{color:var(--green)}
-.n-no{min-height:44px;padding:0 6px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
-.line{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;align-items:center;gap:8px;min-height:46px;border-top:1px solid var(--rule-green)}
+.n-no{min-height:2.75rem;padding:0 6px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto 2.75rem;align-items:center;gap:8px;min-height:2.875rem;border-top:1px solid var(--rule-green)}
 .line:first-child{border-top:0}
 .l-n{font-weight:650;line-height:1.2;padding:5px 0}
 .l-n small{display:block;font-size:var(--fs-2);font-weight:450;color:var(--on-green-dim)}
 .line>b{font:650 var(--fs-4)/1 var(--body);font-variant-numeric:tabular-nums}
 .line.deal{min-height:36px;color:var(--on-green-dim)}   /* what each deal took off, so the lines add up to the price below */
 .line.deal .l-n{font-weight:600}
-.x{position:relative;width:44px;height:44px;border-radius:50%;background:var(--green-rise)}
-.x::before,.x::after{content:"";position:absolute;left:14px;right:14px;top:21px;height:2px;border-radius:2px;background:var(--on-green);transform:rotate(45deg)}
+.x{position:relative;width:2.75rem;height:2.75rem;border-radius:50%;background:var(--green-rise);box-shadow:inset 0 0 0 1.5px var(--edge-green)}
+.x::before,.x::after{content:"";position:absolute;left:32%;right:32%;top:calc(50% - 1px);height:2px;border-radius:2px;background:var(--on-green);transform:rotate(45deg)}
 .x::after{transform:rotate(-45deg)}
-.p-foot{flex:none;display:flex;flex-direction:column;gap:10px;padding:12px 18px 18px;border-top:1px solid var(--rule-green)}
-.p-foot:empty{display:none}
+.p-foot{position:relative;z-index:1;flex:none;display:flex;flex-direction:column;gap:10px;padding:12px 18px 18px;border-top:1px solid var(--rule-green)}   /* above the list, so a focus ring on its links is never painted over */
+.p-foot:has(>.idle){display:none}   /* with nothing ordered there is nothing to total; the hint under the plate says how to start */
+.p-view{display:none}
 .p-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;margin:-10px 0 -8px}   /* always in reach, above the total. The links keep their full height; the row gives some of it back. */
 .chev{display:none}
 .sum{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -269,14 +293,14 @@ p{text-wrap:pretty}
 .tier{font-weight:700;font-size:var(--fs-6);line-height:1.2}
 .amt{font:700 semi-expanded var(--fs-9)/1 var(--body);font-variant-numeric:tabular-nums}
 .sum.all .tier{font-size:var(--fs-4);font-weight:650}.sum.all .amt{font-size:var(--fs-7)}
-.pay{width:100%;min-height:62px;padding:0 24px;border-radius:var(--r-2);font:700 semi-expanded var(--fs-7)/1 var(--body);font-variant-numeric:tabular-nums;transition:transform .12s}
+.pay{width:100%;min-height:3.875rem;padding:0 24px;border-radius:var(--r-2);font:700 semi-expanded var(--fs-7)/1 var(--body);font-variant-numeric:tabular-nums;transition:transform .12s}
 .pay:active{transform:scale(.98)}
 .hint{color:var(--ink-dim);font-size:var(--fs-3);line-height:1.4}
 .side .hint,.co-pay .hint,.side .link,.co-pay .link{color:var(--on-green-dim)}
 
 /* ---------- the plate, in 3D. It grows a section for every dish: a sandwich takes a large square, everything else a small one ---------- */
 .rig{--W:min(80cqw,var(--wmax,26.875rem),var(--h) * 1.5);--u:calc(var(--W) / 140);--rx:52deg;--rz:-11deg;--k:calc(.235 * var(--un,4) + .06);--dp:calc(.06 + .47 * var(--rows,1));
-  position:absolute;left:48%;top:calc(var(--h) * .6 + var(--x,0) * 20px);width:calc(var(--W) * var(--k));height:calc(var(--W) * var(--dp));margin:calc(var(--W) * var(--dp) / -2) 0 0 calc(var(--W) * var(--k) / -2);
+  position:absolute;left:48%;top:calc(var(--h) * (.6 + var(--x,0) * .08));width:calc(var(--W) * var(--k));height:calc(var(--W) * var(--dp));margin:calc(var(--W) * var(--dp) / -2) 0 0 calc(var(--W) * var(--k) / -2);
   transform:rotateX(var(--rx)) rotateZ(var(--rz));scale:var(--sc,1) var(--sc,1) var(--sc,1);transform-style:preserve-3d}
 .rig::before{content:"";position:absolute;inset:8% -2% -14% 4%;border-radius:24%;background:rgba(2,20,13,.6);filter:blur(calc(var(--W) * .05));
   transform:translateZ(calc((var(--n,0) * -6.5 - 7) * var(--u)))}
@@ -341,16 +365,19 @@ p{text-wrap:pretty}
 .co{display:grid;grid-template-columns:minmax(0,1fr) clamp(21.25rem,38vw,30rem);gap:24px;align-items:start;max-width:73.75rem;margin:0 auto;padding-bottom:24px}
 .co h1{font:400 clamp(2rem,3.2vw,2.75rem)/1.05 var(--display);margin-bottom:14px}
 .co-order{display:flex;flex-direction:column;gap:10px}
-.co-plate{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;padding:14px 16px;border-radius:var(--r-1);background:var(--card);box-shadow:0 0 0 1px var(--rule)}
-.co-plate .mini{--m:min(1.375rem,34cqw / (var(--un) * 1.2 + .4))}
+.co-plate{display:grid;grid-template-columns:min(7.5rem,34cqw) minmax(0,1fr) auto;gap:18px;align-items:center;padding:14px 16px;border-radius:var(--r-1);background:var(--card);box-shadow:0 0 0 1px var(--rule)}   /* one column for the plates, so every plate's words start on the same line */
+.co-plate .mini{--m:min(1.375rem,min(7.5rem,34cqw) / (var(--un) * 1.2 + .4));justify-self:start}
 .co-items h2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font:700 var(--fs-6)/1.2 var(--body)}
-.co-items h2 .pill{white-space:normal}
-.co-items p{margin-top:4px;color:var(--ink-dim);font-size:var(--fs-3);line-height:1.35}
+.co-items h2 .pill{white-space:normal;border-radius:.8em}
+.co-items ul{margin-top:4px;color:var(--ink-dim);font-size:var(--fs-3);line-height:1.35}
+.co-items li{display:flex;justify-content:space-between;gap:12px}   /* each dish at its menu price; with the saving beside the plate's price they add up to it */
+.co-items li b{flex:none;font-weight:600;font-variant-numeric:tabular-nums}
 .co-price{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .co-price b{font:700 semi-expanded var(--fs-7)/1.1 var(--body);font-variant-numeric:tabular-nums}
-.link{min-height:44px;color:var(--ink-dim);font-weight:600;font-size:var(--fs-3);text-decoration:underline;text-underline-offset:3px}
+.link{min-height:2.75rem;color:var(--ink-dim);font-weight:600;font-size:var(--fs-3);text-decoration:underline;text-underline-offset:3px}
 .co-acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 16px}
-.co-acts .link{min-width:44px}
+.co-acts .link{min-width:2.75rem}
+.co-acts .link:focus-visible{outline-offset:-2px}   /* the ring stays off the saving pill above it */
 .duo{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 16px;font-weight:650}
 .pb{background:var(--card);box-shadow:0 0 0 1px var(--rule)}
 .pb h2{font:700 var(--fs-6)/1.2 var(--body);margin-bottom:4px}
@@ -360,11 +387,16 @@ p{text-wrap:pretty}
 .co-pay h2{font:800 semi-expanded clamp(2rem,3.4vw,2.75rem)/1 var(--body);font-variant-numeric:tabular-nums}
 .co-pay h2 span{color:var(--mustard)}
 .co-pay .tabs{margin:0}
-.co-pay .tab{background:var(--green-rise);color:var(--on-green-dim)}
-.co-pay .tab[aria-pressed=true]{background:var(--on-green);color:var(--ink)}
+.co-pay .tab{background:var(--green-rise);color:var(--on-green-dim);box-shadow:inset 0 0 0 1.5px var(--edge-green)}
+.co-pay .tab[aria-pressed=true]{background:var(--on-green);color:var(--ink);box-shadow:none}
 .co-pay .pill{align-self:flex-start}
-.co-pay>.hint{margin-block:-10px}   /* the Change link keeps its full height without pushing the panel's first line down */
-.qr{display:grid;place-items:center;aspect-ratio:1;max-width:15rem;width:100%;margin:2px auto;padding:24px;border-radius:var(--r-1);border:3px dashed var(--ink);text-align:center;font-weight:650;line-height:1.3;color:var(--ink);background:var(--card)}
+.co-pay>.hint{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-block:-10px}   /* the Change link keeps its full height without pushing the panel's first line down, and its place whichever way the order is taken */
+.co-pay>.hint .link{flex:none}
+/* The three ways to pay are drawn in one cell and only the chosen one shows, so the panel is as tall for Card as for UPI and the confirm button under it never moves. */
+.co-how{display:grid}
+.co-how>div{grid-area:1/1;display:flex;flex-direction:column;gap:12px}
+.co-how>[aria-hidden=true]{visibility:hidden}
+.qr{display:grid;place-items:center;aspect-ratio:1;max-width:min(15rem,30vh);width:100%;margin:2px auto;padding:clamp(12px,3vh,24px);border-radius:var(--r-1);border:3px dashed var(--ink);text-align:center;font-weight:650;line-height:1.3;color:var(--ink);background:var(--card)}
 .co-act{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .co-act .pay{align-self:stretch}
 .co-bar{display:none}
@@ -373,7 +405,7 @@ p{text-wrap:pretty}
 .oops{padding:10px 14px;border-radius:var(--r-1);background:var(--card);color:var(--ruby);font-weight:650}
 .wait{display:flex;align-items:center;gap:10px;font-weight:650}
 .wait::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--mustard)}
-.pay[aria-disabled=true]{opacity:.6}
+.pay[aria-disabled=true]{opacity:.7}
 
 /* ---------- order placed ---------- */
 .done{min-height:100%;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:stretch;padding-bottom:24px}
@@ -405,14 +437,18 @@ p{text-wrap:pretty}
 .s-go button:active{transform:scale(.97)}
 .s-go button+button{color:var(--green);box-shadow:inset 0 0 0 1.5px var(--green)}
 .s-help{max-width:44ch;font-size:var(--fs-3);color:var(--ink-dim)}
-.s-stage{--wmax:47.5rem;--hmax:42.5rem;container-type:size;align-self:stretch;overflow:hidden;display:grid;align-items:center;border-radius:var(--r-3);background:var(--green);outline:2px solid var(--mustard);outline-offset:-14px}
+.s-stage{--wmax:47.5rem;--hmax:42.5rem;position:relative;container-type:size;align-self:stretch;overflow:hidden;display:grid;align-items:center;border-radius:var(--r-3);background:var(--green);outline:2px solid var(--mustard);outline-offset:-14px}
 .s-stage .stage{--h:min(74cqw,92cqh,var(--hmax))}
 .s-stage .rig{--W:min(78cqw,var(--wmax),var(--h) * 1.5);left:47%;top:calc(var(--h) * .54)}
+#s-pause{position:absolute;right:calc(clamp(20px,4vw,56px) + 30px);bottom:calc(clamp(20px,4vw,56px) + 22px);padding:0 12px;border-radius:var(--pill);background:var(--green);color:var(--on-green-dim)}   /* the journeys change by themselves for a while, so they can be paused; it sits in a corner of the plate's panel, on the panel's own colour so it reads over the plate too */
+#s-pause:focus-visible{outline-color:var(--mustard)}
 
-.still{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(11,31,23,.6)}
+.still{position:fixed;inset:0;z-index:30;display:grid;place-items:safe center;overflow-y:auto;padding:20px;background:rgba(11,31,23,.6)}   /* on a screen too short for it, the dialog scrolls and neither button is cut off */
 .still>div{display:flex;flex-direction:column;gap:14px;max-width:26.25rem;padding:28px;border-radius:var(--r-2);background:var(--card)}
 .still h2{font:400 var(--fs-10)/1.05 var(--display)}
 .still .link{align-self:flex-start}
+.still ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:6px}
+#still-p{display:flex;flex-direction:column;gap:10px}
 
 /* A move between screens: the new one rises into place, and a journey opens out from the tile that was tapped.
    It plays on the real elements, so every control can be tapped from the first frame. */
@@ -422,9 +458,15 @@ p{text-wrap:pretty}
 @keyframes open{from{opacity:0;transform:scale(.94)}}
 
 /* ---------- one line of feedback with Undo, after a combo is added or something is taken away.
-   It sits centred at the foot of the menu, where it lies over words more often than over buttons, and above any bar docked to the bottom edge (--dock). ---------- */
-.toast{position:fixed;z-index:6;left:calc((100% - clamp(290px,33vw,28.75rem)) / 2);translate:-50% 0;bottom:calc(var(--dock,0px) + 24px);display:flex;align-items:center;gap:4px 12px;max-width:min(34rem,calc(100vw - 48px));padding:4px 6px 4px 18px;border-radius:var(--pill);background:var(--ink);color:var(--ivory);font-weight:600;line-height:1.25;box-shadow:0 10px 28px rgba(11,31,23,.28)}
+   It sits centred at the foot of the menu, above any bar docked to the bottom edge (--dock). If that would put it over the control that raised it,
+   or over the control the keyboard has moved to, it goes to the top of the menu instead (.up, set by place()). ---------- */
+.toast{position:fixed;z-index:6;left:calc((100% - clamp(290px,33vw,28.75rem)) / 2);translate:-50% 0;bottom:calc(var(--dock,0px) + 24px);display:flex;align-items:center;gap:4px 12px;max-width:min(34rem,calc(100vw - 48px));padding:4px 6px 4px 18px;border-radius:var(--pill);background:var(--ink);color:var(--ivory);font-weight:600;line-height:1.25;box-shadow:0 0 0 1.5px rgba(248,244,234,.45),0 10px 28px rgba(11,31,23,.28)}
+.toast{pointer-events:none}   /* only its buttons take a press; a press on its words reaches whatever lies under them */
+.toast button{pointer-events:auto}
+.toast.up{top:calc(var(--bar,0px) + 10px);bottom:auto}
+.toast :focus-visible{outline-offset:-3px}
 .app.paying .toast{left:50%}
+@media (min-width:1001px){.app.paying .toast{left:calc(50% - clamp(10.625rem,19vw,15rem) - 12px)}}   /* beside the pay panel, over the order */
 .toast span{min-width:0;padding:10px 0}
 .toast button{flex:none;min-height:44px;padding:0 16px;border-radius:var(--pill);font-weight:700;color:var(--mustard)}
 
@@ -441,12 +483,13 @@ p{text-wrap:pretty}
   .hero,.ctas{grid-template-columns:minmax(0,1fr)}
   .hero{padding:16px 16px 18px}
   .h-plate{align-items:flex-start;text-align:left}
-  .seg{order:3;flex-basis:100%}
+  .seg{order:3;flex:1 1 0}   /* the two lists take a row of their own, with Help at its end */
   .seg button{flex:1}
+  .help{order:4}
 }
 @container (max-width:520px){
   .wall{--cols:2}
-  .co-plate{grid-template-columns:auto minmax(0,1fr)}
+  .co-plate{grid-template-columns:min(7.5rem,34cqw) minmax(0,1fr)}
   .co-price{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-end;gap:14px}
   .done .pay{width:100%}
   .done{grid-template-columns:minmax(0,1fr)}
@@ -460,8 +503,12 @@ p{text-wrap:pretty}
   .glyph{width:32px;height:16px}
   .mode{padding:0 12px;font-size:var(--fs-3)}
 }
-@container (max-width:300px){
+@container (max-width:380px){   /* two tiles across on a small phone: the plate picture gives way so every country's name stays beside it */
   .tile{padding:12px 12px 13px}
+  .tile .mini{--m:.75rem}
+  .brand{font-size:var(--fs-6);gap:6px}   /* and the brand gives way a little, so the eat-here control keeps its place beside it */
+}
+@container (max-width:300px){
   .dish .d-buy{grid-column:1/-1}
   .glyph{display:none}
 }
@@ -474,47 +521,42 @@ p{text-wrap:pretty}
   .co-bar .pay{flex:1;width:auto;min-height:56px}
   .co-bar .wait{flex:1}
 }
-@media (max-height:800px) and (min-height:641px) and (min-width:761px){.side .stage{--hmax:30vh}}   /* a laptop screen: the plate gives a little height to the order list */
-@media (max-height:640px) and (min-height:521px) and (min-width:761px){   /* a short wide screen: the plate gives up more and loses its section labels, and the two totals share a row */
+@media (max-height:800px) and (min-height:721px) and (min-width:761px){.side .stage{--hmax:30vh}}   /* a laptop screen: the plate gives a little height to the order list */
+@media (max-height:720px) and (min-height:521px) and (min-width:761px){   /* a shorter one, such as a laptop browser window: the plate gives up more and loses its labels, and the footer is one line of total over Pay */
   .side .stage{--hmax:24vh}
-  .side .stage[style*="--x:1"]{--hmax:18vh}
-  .side .tag{display:none}
+  .side .stage[style*="--x:1"]{--hmax:20vh}
+  .side :is(.tag,.pick){display:none}
   .p-mid{min-height:5rem}
   .p-foot{flex-flow:row wrap;align-items:center;gap:6px 10px;padding:8px 18px 10px}
   .p-links,.sum{flex:1 1 100%}
-  .sum .pill,.sum.all .amt{display:none}   /* the order total is on the Pay button; the savings wait for the pay screen */
+  .sum .pill,.sum.all{display:none}   /* the order total is on the Pay button; the savings wait for the pay screen */
   .tier{font-size:var(--fs-4)}
   .amt{font-size:var(--fs-7)}
-  .p-foot .pay{flex:1 0 100%;min-height:48px}
+  .p-foot .pay{flex:1 0 100%;min-height:3rem}
 }
-@media (max-height:800px){   /* on a screen this short the suggestion is one row: the deal and its price, then the two answers */
-  .side .nudge{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 12px;font-size:var(--fs-2);line-height:1.25}
-  .side .nudge p{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-  .side :is(.n-full,.n-why,.n-amt){display:none}
-  .side .n-dock{display:inline}
-  .side .n-btns{flex:none;flex-wrap:nowrap;gap:0 2px;margin:0}
-  .side .n-go{padding:0 14px}
-  .p-mid:has(.nudge){scroll-padding-bottom:5rem}
-}
-@media (max-height:599px){   /* and on one too short to spare the room, it is not pinned over the list */
-  .p-mid>.nudge{position:static;box-shadow:none}
-  .p-mid:has(.nudge){scroll-padding-bottom:8px}
+@media (max-height:700px) and (min-width:1001px){.co-pay{padding:18px;gap:10px}}   /* and its pay panel tightens, so the confirm button is in view without scrolling */
+@media (max-height:300px){   /* zoomed in until only a strip of the page is in view: nothing stays pinned over it but the plate's own bar, and the open plate scrolls as a whole */
+  .courses{position:static}
+  .side:not(.open) .nudge{display:none}
+  .side.open{overflow-y:auto}
+  .side.open .stagewrap{display:none}
+  .side.open .p-mid{flex:none;overflow:visible;min-height:0}
 }
 /* ---------- start screen on phones and upright screens: the plate on top, the words and the buttons under it ---------- */
 @media (max-width:760px) and (min-height:521px),(max-aspect-ratio:4/5){
   .start{grid-template:minmax(150px,1fr) auto / minmax(0,1fr)}
   .start h1{font-size:clamp(32px,10vw,96px)}
   .s-stage{order:-1}
+  #s-pause{top:calc(clamp(20px,4vw,56px) + 18px);bottom:auto}
   .s-go{align-self:stretch}
   .s-go button{flex:1;padding:0 20px}
 }
 /* ---------- phones, and any screen too short for a side panel: the page scrolls, the plate docks to the bottom edge and opens as a sheet ---------- */
 @media (max-width:760px),(max-height:520px){
   html,body{height:auto}
-  html{scroll-padding:72px 0 calc(var(--dock,0px) + 14px)}   /* a control that takes the focus is never left under the pinned tabs or the docked plate */
   body{overflow:auto}
   .app{display:flex;flex-direction:column;height:auto;min-height:100vh;min-height:100dvh}
-  .bar{padding:10px 16px 6px}
+  .bar,.app.paying .bar,.app:has(.co) .bar{padding:10px 16px 6px}
   .menu{flex:1;display:flex;flex-direction:column;overflow:visible;padding:8px 16px calc(24px + var(--slack,0px))}
   .menu>*{width:100%}
   .home{flex:1}
@@ -526,38 +568,45 @@ p{text-wrap:pretty}
   .courses.less::before,.courses.more::after{visibility:visible}
   .courses .tab{flex:none;padding:0 13px;font-size:var(--fs-4)}
   .side{order:1;position:sticky;bottom:0;z-index:5;max-height:calc(100vh - 44px);max-height:calc(100dvh - 44px);border-top:2px solid var(--mustard);border-radius:var(--r-2) var(--r-2) 0 0;overscroll-behavior:contain}
-  .side.empty{display:none}
+  /* The docked plate is there from the first screen, empty or not, and its bar keeps one height. So the first dish added brings nothing up under the finger. */
   .side:not(.open) :is(.p-head,.stagewrap,.lines,.sum,.p-links,.hint){display:none}
   .side:not(.open) .p-mid{flex:none;overflow:visible;padding:0 12px}
-  .side:not(.open) .nudge{display:flex;align-items:center;gap:10px;margin-top:8px;padding:6px 6px 6px 12px;font-size:var(--fs-2);line-height:1.25}   /* docked: one quiet line with its two answers */
-  .side:not(.open) .nudge p{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-  .side:not(.open) :is(.n-full,.n-why,.n-amt){display:none}
-  .side:not(.open) .n-dock{display:inline}
-  .side:not(.open) .n-btns{flex:none;flex-wrap:nowrap;gap:0 2px;margin:0}
-  .side:not(.open) .n-go{padding:0 14px}
+  .side:not(.open) .nudge{margin-top:8px}   /* docked, the suggestion is its short form held to two lines; a tap on the words opens the plate, where it reads in full */
+  .side:not(.open) .nudge p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .p-foot:has(>.idle){display:flex}
+  .idle{flex:1;display:flex;align-items:center;gap:10px;min-height:52px;color:var(--on-green-dim)}
+  .idle>span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:var(--fs-2);line-height:1.25}
+  .idle b{font-weight:650;font-size:var(--fs-3);color:var(--on-green)}
+  .idle .mini{--m:15px}
   /* The page behind an open sheet does not scroll. Only the body is locked: locking html as well makes the body the scroll box,
      and the sheet then sticks to the end of the page and not to the screen. */
   html.sheet body{overflow:hidden}
   .side.open :is(.stagewrap,.p-foot){touch-action:none}   /* and a drag that starts on the sheet's fixed parts moves nothing, in browsers that would still scroll a locked page */
   .side.open .p-head{touch-action:pan-x}
   .toast,.app.paying .toast{left:12px;right:12px;bottom:calc(var(--dock,0px) + 10px);max-width:none;translate:none}
+  .toast.up{top:8px}
   html.sheet .toast{top:4px;bottom:auto}
   html.sheet #toast-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* one line, so it clears the sheet's Close button */
   .side.open{animation:sheet .22s ease-out}
   .side.open+.scrim{display:block;position:fixed;inset:0;z-index:4;background:rgba(11,31,23,.55);touch-action:none}
   .side.open .peek,.sum:has(+.pay) .amt{display:none}   /* the amount next to Pay is the total, which the Pay button already shows */
-  .side.open .p-mid{overscroll-behavior:contain}
+  /* The open plate gives its height to the order list: a smaller drawing, one line for the plate's total, and of the order's own row only the Duo saving (the total is on Pay). */
+  .side.open .p-mid{min-height:7.5rem;overscroll-behavior:contain}
   .side.open .p-mid>.nudge{bottom:-6px}
-  .side .stage{--hmax:min(260px,28vh)}
+  .side.open .sum{flex:1 1 100%;flex-wrap:nowrap}
+  .side.open .sum div{flex:1;min-width:0;flex-flow:row wrap;align-items:center;gap:4px 8px}
+  .side.open .sum.all :is(.tier,.amt),.side.open .sum.all:not(:has(.pill)){display:none}
+  .side .stage{--hmax:min(16.25rem,22vh)}
   .p-head{flex-wrap:wrap;padding:12px 16px 0}
   .chips{flex:1 1 calc(100% - 60px)}
   .p-head h2{order:-2;flex:1 0 calc(100% - 96px);font-size:var(--fs-7)}   /* the title and Close share the first row, the plate chips take the next */
   .more-btn{display:block;order:-1}
-  .p-mid{padding:0 16px 6px}
+  .p-mid{padding:.375rem 16px 6px}
   .p-links{flex:1 1 100%;margin:-6px 0 -4px}
   .p-foot{flex-flow:row wrap;align-items:center;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:0}   /* on the narrowest phones Pay drops to a row of its own */
   .peek{flex:1 1 132px;display:flex;align-items:center;gap:8px;min-width:0;min-height:48px;text-align:left}
-  .chev{display:block;flex:none;width:9px;height:9px;margin:5px 4px 0;border-left:2.5px solid;border-top:2.5px solid;transform:rotate(45deg)}   /* the docked plate opens upward */
+  .peek>span.p-view{flex-direction:row;align-items:center;gap:2px;flex:none;margin-left:auto;font-size:var(--fs-2);font-weight:650;color:var(--on-green-dim)}   /* the docked plate says what a tap on it does */
+  .chev{display:block;flex:none;width:8px;height:8px;margin:4px 4px 0;border-left:2.5px solid;border-top:2.5px solid;transform:rotate(45deg)}   /* and that it opens upward */
   .peek .mini{--m:min(44px / (var(--un) * 1.2 + .4),40px / (var(--rows) * 2.4 + .4))}
   .peek>span{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
   .peek b{font-weight:650;font-size:var(--fs-3);line-height:1.2}
@@ -574,6 +623,14 @@ p{text-wrap:pretty}
   .s-go button{min-height:64px;font-size:var(--fs-7)}
 }
 @keyframes sheet{from{transform:translateY(28px);opacity:.5}}
+@media (max-width:760px) and (max-height:700px){   /* a short phone: the open plate's drawing shrinks further and loses its labels, so several order lines stay in view */
+  .side.open .stage{--hmax:16vh}
+  .side.open :is(.tag,.pick){display:none}
+}
+@media (max-width:760px) and (max-height:600px){   /* and on the shortest, further still, so Pay stays on screen */
+  .side.open .stage{--hmax:11vh}
+  .side.open .p-mid{min-height:6rem}
+}
 @media (max-width:760px) and (max-height:620px){   /* a short phone with the browser's own bars showing: both start buttons stay in view */
   .start{grid-template-rows:minmax(110px,1fr) auto;gap:14px}
   .s-copy{gap:12px}
@@ -581,6 +638,7 @@ p{text-wrap:pretty}
 }
 @media (max-height:520px){   /* a phone on its side */
   .start{gap:16px;padding:14px 20px}
+  #s-pause{right:46px;bottom:30px}
   .s-copy{gap:10px}
   .start h1{font-size:clamp(28px,9vh,44px)}
   .s-sub{display:none}
@@ -597,6 +655,7 @@ p{text-wrap:pretty}
   .side.open .p-head h2{flex:0 1 auto;margin-right:auto}
   .side.open .more-btn{order:3}
   .side.open .stage{--h:min(60cqw,100vh - 200px)}
+  html.sheet .toast{top:auto;bottom:calc(var(--foot,7.5rem) + 8px);right:auto;max-width:46vw}   /* over the plate drawing, clear of Close and the plate chips */
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (forced-colors:active){   /* high-contrast themes: shapes and states become real borders; the plate and the food keep their own colours */
@@ -604,7 +663,7 @@ p{text-wrap:pretty}
   .dish,.tile,.hero,.co-plate,.pb,.rel,.nudge,.now,.still>div{border:1px solid CanvasText}
   [aria-pressed=true],[aria-current=page]{border:3px solid Highlight}
   .x::before,.x::after{background:ButtonText}
-  .stage,.mini,.slot,.chef svg,.glyph{forced-color-adjust:none}
+  .stage,.mini,.slot,.chef svg{forced-color-adjust:none}
 }
 </style>
 </head>
@@ -614,7 +673,7 @@ p{text-wrap:pretty}
   <main class="menu" id="menu"></main>
   <aside class="side" id="side" aria-label="Your plate"></aside>
   <div class="scrim" data-a="more"></div>
-  <div class="toast" id="toast" hidden><span id="toast-t"></span><button data-a="undo">Undo</button></div>
+  <div class="toast" id="toast" hidden><span id="toast-t"></span><button id="toast-again" data-a="again" hidden>Another</button><button data-a="undo">Undo</button></div>
 </div>
 <p class="sr" id="say" role="status"></p>
 
@@ -631,12 +690,13 @@ p{text-wrap:pretty}
     <p class="s-help">Allergies or dietary needs? Please ask at the counter before you order.</p>
   </div>
   <div class="stagewrap s-stage"><div class="stage" id="s-tray" aria-hidden="true" style="--n:2"></div></div>
+  <button class="link" id="s-pause" data-a="pause" hidden>Pause</button>
 </div>
 
 <div class="still" id="still" hidden data-a="awake">
   <div role="alertdialog" aria-modal="true" aria-labelledby="still-h" aria-describedby="still-p">
     <h2 id="still-h">Still there?</h2>
-    <p id="still-p"></p>
+    <div id="still-p"></div>
     <button class="pay gilt" data-a="awake">Keep my order</button>
     <button class="link" data-a="reset">Start over</button>
   </div>
@@ -655,12 +715,26 @@ const BAND = 6;      // section units in one row of a plate. A full-size plate i
 const IDLE_MS = 75000;       // an untouched order on the menu
 const IDLE_PAY_MS = 240000;  // an untouched order on the pay screen: paying in another app takes longer than choosing
 const WARN_S = 30;           // seconds of warning before an idle order clears
-const DONE_S = 45;           // seconds the order number stays up; any touch or key starts the count again
+const DONE_S = 45;           // seconds the order number stays up; a touch, a key press, scrolling or a moving mouse starts the count again
 const SEND_MS = 20000;       // how long the order hand-off may take before the customer is told it did not go through. ponytail: a slow hand-off may still arrive, so the receiving system should refuse the same order twice
 const TOAST_MS = 8000;       // how long the line with Undo stays up
-const TAP_MS = 400;          // a second press this soon, in the same spot, on a control that has only just arrived there is dropped
-const TURN_MS = 700;         // the same after a press that changed the screen; a new pay screen or order number also ignores its own button for this long
 const TAP_PX = 40;           // how close two presses must be to count as the same spot
+const TAP_MS = 400;          // in the same spot, a press on the order line that slid up into the place of the one just removed is dropped for this long
+const TURN_MS = 700;         // so is a press on anything a change of screen put there
+const ARRIVE_MS = 1000;      // and a press on anything else that has only just arrived there: Pay under an Add button, the next offer under the one just taken. Every dropped press starts the wait again.
+                             // A new pay screen ignores its confirm button for this long, and a new order number its "Start a new order".
+const REPEAT_MS = 500;       // a second press this soon on the same combo or toggle is a double tap, not a second order
+const TWIN_MS = 300;         // the same for the remove button of a dish that is on the plate twice
+const TOAST_HOLD_MS = 2000;  // how often a toast that is being kept up (the keyboard is in use) looks again
+const STIR_MS = 1000;        // scrolling and mouse movement are noted as activity this often
+const WARN_SAY_S = 10;       // seconds left when the idle warning is spoken once more
+const REVEAL_PX = 36;        // how much of a sideways row shows beyond the selected button
+const DOCK_GAP_PX = 12;      // clearance kept between a pressed control and the plate docked under it
+const SLIDE_MS = 4200;       // how long each journey shows on the start screen
+const ROLL_MS = 380;         // how long a price takes to count to its new amount
+const ENTER_MS = 340;        // how long a new screen's entrance may take before its class is cleared
+const DROP_MS = 110;         // the gap between dishes landing when several are added at once
+const PIN_PX = 150;          // how much of the order list (three lines) must show above the suggestion for it to be pinned there
 const DIET = {};     // dish id -> 'veg' | 'nonveg' (egg counts as nonveg). Left empty on purpose: fill it from the kitchen's recipes, never by guessing.
 const PHOTO = {};    // dish id -> image URL or data URI. A dish without one shows its drawn token instead.
 
@@ -674,7 +748,8 @@ const A_TIER = {journey: 'a Full Journey', world: 'a World Plate', trio: 'a Trio
 /* ---------- menu ----------
    Names, prices and copy come from the original file. prep is the miniature kitchen: three steps, each taken from that country's own
    dish descriptions, as [action, ingredient colour, caption]. The last entry of each dish is its drawing:
-   two food colours taken from its ingredients, plus a shape for sides (sticks, rounds or rings). */
+   two food colours taken from its ingredients, plus a shape for sides (sticks, rounds or rings). A sandwich shows those two colours
+   as the filling round its lid, which is what tells one country's sandwich from another's on the plate. */
 const MENU = [
  {id: 'italy', country: 'Italy', title: 'Tuscan Sunshine',
   story: 'A stroll through an Italian countryside market — bright basil, ripe tomatoes, and nutty cheese under the Tuscan sun.',
@@ -860,8 +935,8 @@ function nudge(pl, i) {
 /* ---------- state ---------- */
 const init = no => ({started: false, mode: 'in', view: 'home', cid: null, course: 'sandwich', plates: [{items: []}], at: 0,
   pay: 'upi', paying: '', skip: [], prev: 'home', open: false, no, t0: 0, taps: 0, shown: [], taken: 0, receipt: null});
-let S = init(41), fresh = new Set(), rolled = {}, drawn = '', toHead = 0, undoS = null, asked = null, stillIdle = false, stillN = 0, autoN = DONE_S, doneAt = 0, coAt = 0, stirAt = 0, slack = 0,
-  sending = false, keyed = false, lastTap = null, tall = 0, keepTall = false, cycle, idleT, stillT, autoT, toastT, arriveT;
+let S = init(41), fresh = new Set(), rolled = {}, drawn = '', toHead = 0, undoS = null, asked = null, stillKind = '', stillN = 0, autoN = DONE_S, doneAt = 0, coAt = 0, stirAt = 0, slack = 0,
+  sending = false, keyed = false, lastTap = null, tall = 0, keepTall = false, heldLines = 0, heldSide = 0, slots = [], skipPop = false, spin = null, cycle, idleT, stillT, autoT, toastT, arriveT;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PHONE = matchMedia('(max-width:760px),(max-height:520px)');   // the layout where the plate docks to the bottom edge and opens as a sheet
 const $ = s => document.querySelector(s);
@@ -901,9 +976,9 @@ function token(it, o = {}) {
   const L = (z, f, x = '', c = '') => `<i${c ? ` class="${c}"` : ''} style="--z:${z};--f:${f || 'none'};${x}"></i>`;
   const body = {
     sandwich: () => L(.3, '', 'border-radius:30%', 'sh') + L(1, '#9C5F22') + L(2, '#B8742A') + L(3, '#D9A04C')
-      + L(4, '#5DA130', 'inset:-6%;border-radius:32%;rotate:9deg') + L(4.5, '#86C64A', 'inset:-5%;border-radius:36%;rotate:-14deg')
-      + L(5, '#D8382B', 'inset:-1%;border-radius:38%;rotate:4deg') + L(6, a, 'inset:1%') + L(7, b, 'inset:4%;rotate:-3deg')
-      + L(8, '#FFC93C', 'rotate:45deg;scale:.84;border-radius:10%') + L(9, '#B8742A', '', 'bun') + L(10, '#D9A04C', '', 'bun') + L(11, '', '', 'top bun')
+      + L(4, b, 'inset:-9%;border-radius:32%;rotate:9deg') + L(4.5, a, 'inset:-7%;border-radius:36%;rotate:-14deg')
+      + L(5, b, 'inset:-2%;border-radius:38%;rotate:4deg') + L(6, a, 'inset:1%') + L(7, b, 'inset:4%;rotate:-3deg')
+      + L(8, '#FFC93C', 'rotate:45deg;scale:.84;border-radius:10%') + L(9, '#B8742A', 'inset:4%', 'bun') + L(10, '#D9A04C', 'inset:4%', 'bun') + L(11, '', 'inset:4%', 'top bun')
       + `<span class="pick up" style="--z:11"><b>${esc(it.home.country)}</b></span>` + STEAM,
     crispy: () => L(.3, '', '', 'sh') + L(1, '#D8CDBB') + L(2, '#EFE6D4') + L(3, '#F8F1E3')
       + (shape === 'sticks' ? STICKS.map(([r, x, y], k) => L(k + 4, k % 3 ? a : b, `rotate:${r}deg;translate:${x}% ${y}%`, 'st')).join('')
@@ -923,7 +998,7 @@ function tray(list, o = {}) {
   const sc = Math.min(1, 1 / (.235 * un + .06), rows.length > 1 ? .6625 / (.06 + .47 * rows.length) : 1);   // shrink to fit the stage, never crop
   let d = 0;
   const well = x => x.it
-    ? `<div class="well${shape(x)}">${token(x.it, {fresh: fr?.has(x.k), delay: fr?.size > 1 && fr.has(x.k) ? d++ * 110 : 0})}</div>`
+    ? `<div class="well${shape(x)}">${token(x.it, {fresh: fr?.has(x.k), delay: fr?.size > 1 && fr.has(x.k) ? d++ * DROP_MS : 0})}</div>`
     : `<div class="well${shape(x)} empty" data-a="well" data-c="${x.c}"><span class="tag up">${LABEL[x.c]}</span></div>`;
   const unders = Array.from({length: n}, (_, k) => `<div class="slab under" style="--d:${n - k};--j:${[1.6, -1.3, .9, -1.9][(n - k - 1) % 4]}">${edge}</div>`).join('');
   return `<div class="rig${sc < .6 ? ' far' : ''}${sc < .7 ? ' snug' : ''}" style="--un:${un};--rows:${rows.length};--sc:${sc.toFixed(3)}"><div class="bob${fr?.size ? ' dip' : ''}${fr?.size > 1 ? ' sweep' : ''}">${unders}<div class="slab">${edge}<span class="shine"></span>${rows.map(r => `<div class="band">${r.map(well).join('')}</div>`).join('')}</div></div></div>`;
@@ -953,7 +1028,9 @@ const delta = (i, extra) => totals(S.plates.map((pl, k) => k === i ? {items: [..
 const plateCost = list => totals([...S.plates, {items: list}]).price - totals().price;
 const costTag = c => c > 0 ? '+ ' + inr(c) : c ? inr(-c) + ' less' : 'no extra cost';
 const addFor = c => c > 0 ? 'Add for ' + inr(c) : c ? `Add, pay ${inr(-c)} less` : 'Add at no extra cost';
-const grouped = list => { const m = new Map(); list.forEach(id => m.set(id, (m.get(id) || 0) + 1)); return [...m].map(([id, n]) => (n > 1 ? n + ' × ' : '') + esc(ITEM[id].name)).join(', '); };
+const counted = list => { const m = new Map(); list.forEach(id => m.set(id, (m.get(id) || 0) + 1)); return [...m]; };
+const grouped = list => counted(list).map(([id, n]) => (n > 1 ? n + ' × ' : '') + esc(ITEM[id].name)).join(', ');
+const priced = list => counted(list).map(([id, n]) => `<li><span>${n > 1 ? n + ' × ' : ''}${esc(ITEM[id].name)}</span><b>${inr(ITEM[id].price * n)}</b></li>`).join('');   // each dish at its menu price
 const has = (m, tier) => live().flatMap(x => x.pr.sets).filter(s => s.tier === tier && s.items.every(i => i.home === m)).length;
 
 function bar() {
@@ -961,7 +1038,8 @@ function bar() {
   if (S.view === 'done') return brand;
   if (S.view === 'checkout') return brand + '<button class="back" data-a="back">Back to the menu</button>';
   return brand + `<nav class="seg" aria-label="Browse"><button data-a="home"${S.view !== 'dishes' ? ' aria-current="page"' : ''}>Journeys</button><button data-a="dishes"${S.view === 'dishes' ? ' aria-current="page"' : ''}>All dishes</button></nav>
-    <button class="mode" data-a="mode" aria-label="${S.mode === 'in' ? 'Eating here. Change to take away' : 'Taking away. Change to eating here'}"><b>${S.mode === 'in' ? 'Eating here' : 'Taking away'}</b><span>Change</span></button>`;
+    <button class="mode" data-a="mode" aria-label="${S.mode === 'in' ? 'Eating here. Change to take away' : 'Taking away. Change to eating here'}"><b>${S.mode === 'in' ? 'Eating here' : 'Taking away'}</b><span>Change</span></button>
+    <button class="help" data-a="help">Help</button>`;
 }
 // A photo sits over the drawn dish, so a photo that fails to load leaves the drawing in its place.
 const slot = it => `<span class="slot">${token(it, {flat: 1})}${PHOTO[it.id] ? `<img src="${esc(PHOTO[it.id])}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</span>`;
@@ -973,7 +1051,7 @@ function dish(it, chip, sm) {
     ${slot(it)}
     <div><h3>${mark(it)}${name}</h3><p><span class="chip">${chip}</span>${esc(it.desc)}</p></div>
     <div class="d-buy"><b class="price">${inr(it.price)}</b>${n
-      ? `<span class="qty" role="group" aria-label="${name} on your plate"><button data-a="less" data-id="${it.id}" aria-label="Remove one ${name}">−</button><b data-a="add" data-id="${it.id}">${n}</b><button data-a="add" data-id="${it.id}" aria-label="Add another ${name}">+</button></span>`
+      ? `<span class="qty" role="group" aria-label="${n} × ${name} on your plate"><button data-a="less" data-id="${it.id}" aria-label="Remove one ${name}">−</button><button class="q-add" data-a="add" data-id="${it.id}" aria-label="Add another ${name}"><b>${n}</b><i>+</i></button></span>`
       : `<button class="add" data-a="add" data-id="${it.id}" aria-label="Add ${name}">${sm ? '+' : 'Add'}</button>`}</div></article>`;
 }
 // Up to three related dishes that are not on the plate: first what finishes the plate's own country, then extras from neighbouring kitchens.
@@ -986,7 +1064,12 @@ function related(pl) {
   const push = it => { if (out.length < 3 && !skip.has(it.name)) { skip.add(it.name); out.push(it); } };
   if (Object.keys(p).length) COURSES.forEach(c => { if (!p[c]) push(home.items[c]); });
   for (const n of NEAR[home.id]) for (const c of ['dip', 'dessert', 'crispy', 'drink']) push(BY[n].items[c]);
-  return out.map(it => { const cost = delta(at, [it.id]); return {it, cost, save: it.price - cost}; });
+  // A card that is still suggested keeps the slot it had, and a new one takes the slot of the card just taken: nothing slides sideways under a second press.
+  const put = Array(out.length).fill(null), rest = out.filter(it => !slots.slice(0, out.length).includes(it.id));
+  out.forEach(it => { const k = slots.indexOf(it.id); if (k > -1 && k < put.length) put[k] = it; });
+  const placed = put.map(it => it || rest.shift());
+  slots = placed.map(it => it.id);
+  return placed.map(it => { const cost = delta(at, [it.id]); return {it, cost, save: it.price - cost}; });
 }
 function upsell() {
   const r = related(S.plates[S.at]);
@@ -1005,7 +1088,7 @@ const VIEW = {
   home: () => `<section class="home"><div class="lead"><h1 tabindex="-1">Choose a journey</h1><p>Five courses from one country on one plate, for about ${Math.round(RATE.journey * 100)}% less than ordering them one by one.</p></div>
     <div class="wall">${MENU.map(m => `<button class="tile" data-a="go" data-id="${m.id}">
       <span class="t-top">${mini(ids(m))}<span class="t-country">${m.country}</span></span><span class="t-title">${esc(m.title)}</span>
-      <span class="t-price"><b>${inr(m.full.price)}</b><em class="pill hot">save ${inr(m.full.save)}</em></span></button>`).join('')}
+      <span class="t-price"><b>${inr(m.full.price)}</b><em class="t-save">save ${inr(m.full.save)}</em></span></button>`).join('')}
     <button class="tile lucky gilt" data-a="lucky"><span class="t-country">Can't decide?</span><span class="t-title">Surprise me</span><span class="t-price">We pick a journey and fill your plate.</span></button></div>${upsell()}</section>`,
 
   country: () => { const m = BY[S.cid];
@@ -1027,24 +1110,25 @@ const VIEW = {
     if (B.length) seen('B');
     // The one confirm button. It is drawn twice, in the pay panel on a wide screen and in the bar pinned to the bottom of a narrow one; only one shows.
     const act = can ? `<button class="pay gilt" data-a="paid"${busy ? ' aria-disabled="true"' : ''}>${busy ? 'Sending your order…' : failed ? 'Try again' : S.pay === 'counter' ? 'Place order' : 'Demo: mark as paid'}</button>`
-      : `<p class="wait">Waiting for your payment of ${inr(t.price)}</p>`;
+      : `<p class="wait">${busy ? 'Payment received. Sending your order…' : `Waiting for your payment of ${inr(t.price)}`}</p>`;
     const oops = failed ? `<p class="oops" role="alert">${can ? "We couldn't place your order. Please try again, or ask at the counter." : "That payment didn't go through. Please try again, or pay at the counter."}</p>` : '';
     const demo = DEMO && S.pay !== 'counter' ? '<p class="hint">No payment provider is connected yet, so nothing is charged.</p>' : '';
     const other = can ? '' : '<button class="link" data-a="method" data-m="counter">Pay at the counter instead</button>';
-    const panel = {
+    const how = {
       upi: `<div class="qr"><span>The UPI QR for ${inr(t.price)} shows here</span></div><p>Scan it with any UPI app. This screen moves on when the payment arrives.</p>`,
       card: `<p>Tap or insert your card on the reader next to this screen.</p>`,
       counter: `<p>Place the order now, then pay at the counter with your order number.</p>`
-    }[S.pay];
+    };
     return `<section class="co"><div class="co-order"><h1 tabindex="-1">Your order</h1>
       ${live().map((x, k) => `<article class="co-plate">${mini(x.pl.items)}
-        <div class="co-items"><h2>Plate ${k + 1}${x.pr.sets.length ? ` <span class="pill on">${label(x.pr)}</span>` : ''}</h2><p>${grouped(x.pl.items)}</p></div>
+        <div class="co-items"><h2>Plate ${k + 1}${x.pr.sets.length ? ` <span class="pill on">${label(x.pr)}</span>` : ''}</h2><ul>${priced(x.pl.items)}</ul></div>
         <div class="co-price"><b>${inr(x.pr.price)}</b>${x.pr.save ? `<small class="pill hot">save ${inr(x.pr.save)}</small>` : ''}<span class="co-acts"><button class="link" data-a="edit" data-i="${x.i}" aria-label="Edit plate ${k + 1}">Edit</button><button class="link" data-a="drop" data-i="${x.i}" aria-label="Remove plate ${k + 1}">Remove plate</button></span></div></article>`).join('')}
       ${t.duo ? `<p class="duo"><span>Duo saving for ${pairs > 1 ? pairs * 2 : 'two'} Full Journeys</span><b class="pill hot">−${inr(t.duo)}</b></p>` : ''}
       ${B.length ? `<div class="pb"><h2>Before you pay</h2>${B.map(s => `<div class="pb-row"><p>${s.text}</p><button class="n-go" data-a="extra" data-i="${s.i}" data-id="${s.key}" data-ids="${s.ids}">${addFor(s.cost)}</button></div>`).join('')}<button class="n-no" data-a="nob">No thanks</button></div>` : ''}
-      </div><aside class="co-pay" aria-label="Payment"><p class="hint">${S.mode === 'in' ? 'Eating here' : 'Taking away'}, ${plural(t.items, 'dish', 'dishes')}${S.mode === 'in' ? ` on ${plural(t.plates, 'plate')}` : ''} <button class="link" data-a="mode">Change</button></p>
+      </div><aside class="co-pay" aria-label="Payment"><p class="hint"><span>${S.mode === 'in' ? 'Eating here' : 'Taking away'}, ${plural(t.items, 'dish', 'dishes')}${S.mode === 'in' ? ` on ${plural(t.plates, 'plate')}` : ''}</span> <button class="link" data-a="mode">Change</button></p>
       <h2>Pay <span>${inr(t.price)}</span></h2>${t.save ? `<span class="pill hot">You save ${inr(t.save)} on this order</span>` : ''}
-      <div class="tabs" role="group" aria-label="How to pay">${Object.keys(M).map(k => `<button class="tab" data-a="method" data-m="${k}" aria-pressed="${S.pay === k}">${M[k]}</button>`).join('')}</div>${panel}
+      <div class="tabs" role="group" aria-label="How to pay">${Object.keys(M).map(k => `<button class="tab" data-a="method" data-m="${k}" aria-pressed="${S.pay === k}">${M[k]}</button>`).join('')}</div>
+      <div class="co-how">${Object.keys(how).map(k => `<div${k === S.pay ? '' : ' aria-hidden="true"'}>${how[k]}</div>`).join('')}</div>
       <div class="co-act">${oops}${act}${other}${demo}</div></aside>
       <div class="co-bar"><span class="co-tot">${failed ? can ? "Couldn't place your order" : "Payment didn't go through" : 'Total'}<b>${inr(t.price)}</b></span>${act}</div></section>`; },
 
@@ -1087,20 +1171,22 @@ function panel() {
   // A plate with two rows of sections is drawn taller. While lines are being removed in the list under it (keepTall), the drawing keeps
   // that height, so the list does not jump up under the pointer; it settles when the pointer leaves or something else is pressed.
   tall = sections(pl.items, gh).rows.length > 1 || (keepTall && tall) ? 1 : 0;
-  // The suggestion reads in full in the panel. Docked on a phone it leads with the deal and the price, which must survive being cut to two lines.
+  // The suggestion reads in full in a tall panel and in the open sheet. In its short form it leads with the deal and the price, which must survive
+  // the two lines it is held to when docked on a phone. While lines are being removed the list also keeps its height (heldLines), so the suggestion under it stays put.
   return `<div class="p-head"><h2 tabindex="-1">Your plate</h2>${chips}<button class="pchip more-btn" data-a="more">Close</button></div>
     <div class="stagewrap"><div class="stage" aria-hidden="true" style="--n:${under};--x:${tall}">${tray(pl.items, {under, fresh, ghost: gh})}</div></div>
     <div class="p-mid">
       ${pr.n ? '' : `<p class="hint">${one ? 'Your plate is empty.' : `Plate ${S.at + 1} is empty.`} Pick a journey to fill it in one tap, or add single dishes. The plate grows a section for every dish, as many as you like.</p>`}
-      <ul class="lines">${lines}</ul>
-      ${n ? `<div class="nudge"><p><strong class="n-full">Add ${names} ${how}.</strong><strong class="n-dock">Make it ${A_TIER[n.tier]} ${how}: add ${names}.</strong><span class="n-why"> That makes ${A_TIER[n.tier]}, ${inr(n.worth - n.cost)} less than adding ${n.add.length > 1 ? 'them' : 'it'} separately.</span></p>
-        <div class="n-btns"><button class="n-go" data-a="nudge" data-id="${n.add.map(i => i.id).join(',')}">Add<span class="n-amt">${n.cost > 0 ? ' for ' + inr(n.cost) : ''}</span></button><button class="n-no" data-a="quiet">No thanks</button></div></div>` : ''}
+      <ul class="lines"${keepTall && heldLines ? ` style="min-height:${heldLines}px"` : ''}>${lines}</ul>
+      ${n ? `<div class="nudge"><p data-a="peekn"><strong class="n-full">Add ${names} ${how}.</strong><strong class="n-dock">Make it ${A_TIER[n.tier]} ${how}: add ${names}.</strong><span class="n-why"> That makes ${A_TIER[n.tier]}, ${inr(n.worth - n.cost)} less than adding ${n.add.length > 1 ? 'them' : 'it'} separately.</span></p>
+        <div class="n-btns"><button class="n-go" data-a="nudge" data-id="${n.add.map(i => i.id).join(',')}" aria-label="Add ${names} ${how}">Add<span class="n-amt">${n.cost > 0 ? ' for ' + inr(n.cost) : ''}</span></button><button class="n-no" data-a="quiet">No thanks</button></div></div>` : ''}
     </div>
-    <div class="p-foot">${t.items ? `<div class="p-links">${pr.n ? '<button class="link" data-a="clear">Clear this plate</button>' : ''}<button class="link" data-a="over">Start over</button></div>
-      <button class="peek" data-a="more"><span class="sr">Show your plate: </span>${mini(pl.items, fresh)}<span><b>${plural(t.items, 'dish', 'dishes')}${t.plates > 1 ? `, ${t.plates} plates` : ''}</b>${t.save ? `<em class="pill hot">save ${inr(t.save)}</em>` : ''}</span><i class="chev"></i></button>
+    <div class="p-foot">${t.items ? `<div class="p-links">${pr.n ? '<button class="link" data-a="clear">Clear this plate</button>' : '<span></span>'}<button class="link" data-a="over">Start over</button></div>
+      <button class="peek" data-a="more"><span class="sr">Show your plate: </span>${mini(pl.items, fresh)}<span><b>${plural(t.items, 'dish', 'dishes')}${t.plates > 1 ? `, ${t.plates} plates` : ''}</b>${t.save ? `<em class="pill hot">save ${inr(t.save)}</em>` : ''}</span><span class="p-view" aria-hidden="true">View<i class="chev"></i></span></button>
       <div class="sum"><div><span class="tier">${one ? '' : `Plate ${S.at + 1}: `}${pr.n ? label(pr) : one ? 'Empty plate' : 'empty'}</span>${save ? `<span class="pill hot">You save ${inr(save)}</span>` : ''}</div>${one || pr.n ? `<b class="amt" data-roll="plate" data-v="${amt}">${inr(amt)}</b>` : ''}</div>
       ${one ? '' : `<div class="sum all"><div><span class="tier">${t.plates > 1 ? `All ${t.plates} plates` : 'Order total'}</span>${t.duo ? `<span class="pill hot">Includes ${inr(t.duo)} Duo saving</span>` : ''}</div><b class="amt">${inr(t.price)}</b></div>`}
-      <button class="pay gilt" data-a="checkout">Pay <span data-roll="total" data-v="${t.price}">${inr(t.price)}</span></button>` : ''}</div>`;
+      <button class="pay gilt" data-a="checkout">Pay <span data-roll="total" data-v="${t.price}">${inr(t.price)}</span></button>`
+      : `<p class="idle">${mini([])}<span><b>Your plate is empty</b>Pick a journey or add single dishes.</span></p>`}</div>`;
 }
 
 function roll() {   // count prices up or down so a deal landing is visible
@@ -1109,7 +1195,7 @@ function roll() {   // count prices up or down so a deal landing is visible
     rolled[k] = to;
     if (from === to || reduced) return;
     (function step(t) {
-      const f = Math.min(1, (t - t0) / 380);
+      const f = Math.min(1, (t - t0) / ROLL_MS);
       el.textContent = inr(Math.round(from + (to - from) * (1 - (1 - f) ** 3)));
       if (f < 1 && el.isConnected) requestAnimationFrame(step);
     })(t0);
@@ -1119,12 +1205,21 @@ function roll() {   // count prices up or down so a deal landing is visible
 /* ---------- feedback that outlives a redraw: one spoken line, one toast with Undo ---------- */
 function say(text) { const el = $('#say'); el.textContent = ''; setTimeout(() => { el.textContent = text; }, 40); }
 const snap = more => JSON.stringify({plates: S.plates, at: S.at, skip: S.skip, ...more});   // the order as it stands, for Undo to put back
-function toast(text, undo) {   // says what happened and offers to put the order back as it was
+function toast(text, undo, again) {   // says what happened and offers to put the order back as it was; again adds a second answer (another pick, after Surprise me)
+  const t = $('#toast');
   undoS = undo;
-  $('#toast-t').textContent = text; $('#toast').hidden = false;
+  $('#toast-t').textContent = text; $('#toast-again').hidden = !again; t.classList.remove('up'); t.hidden = false;
   say(text);
-  const end = () => { if ($('#toast').contains(document.activeElement)) toastT = setTimeout(end, 2000); else hush(); };   // it never goes while the keyboard's focus is on it
+  const end = () => { if (keyed || t.contains(document.activeElement)) toastT = setTimeout(end, TOAST_HOLD_MS); else hush(); };   // it stays while the keyboard is in use: Undo is many Tab presses away
   clearTimeout(toastT); toastT = setTimeout(end, TOAST_MS);
+}
+function place(el, pt) {   // the toast never lies on the control that raised it, the point just pressed, or the control the keyboard moved to
+  const t = $('#toast');
+  if (t.hidden || S.open) return;
+  t.classList.remove('up');
+  const r = t.getBoundingClientRect(), c = el && shows(el) && el.getBoundingClientRect();
+  if ((c && r.left < c.right + 8 && r.right > c.left - 8 && r.top < c.bottom + 8 && r.bottom > c.top - 8)
+    || (pt && pt[0] > r.left - TAP_PX && pt[0] < r.right + TAP_PX && pt[1] > r.top - TAP_PX && pt[1] < r.bottom + TAP_PX)) t.classList.add('up');
 }
 function hush() {   // a toast belongs to the action that raised it; the next action puts it away
   const had = $('#toast').contains(document.activeElement);
@@ -1140,56 +1235,79 @@ function land(...els) {   // focus the first of these that is on screen. Only a 
   const el = els.find(shows);
   if (el) el.focus({preventScroll: !keyed});
 }
-function refocus(key, zone, rel) {
-  const [a, id, , , k] = key.split('|');
+function refocus(key, zone, rel, xi) {
+  const [a, id] = key.split('|'), xs = [...document.querySelectorAll('#side .x')];
   if (rel) return land($('.rel-box h2'), [...document.querySelectorAll('.grid2 button[data-a=add],.singles button[data-a=add]')].pop(), $('#menu h1'));   // a suggestion was taken: stay by the strip, not on whatever slid into its place
   land(match(key),
     a === 'less' && match(['add', id, '', '', '', ''].join('|')),                                              // the last one went: its Add button is back in that spot
-    a === 'remove' && ($(`#side .x[data-k="${k}"]`) || [...document.querySelectorAll('#side .x')].pop()),      // a line went: the line now in its place, or the last one left
+    a === 'remove' && (xs[xi] || xs[xs.length - 1]),                                                           // a line went: the line that moved up into its place, or the last one left
+    a === 'nudge' && $('#side [data-a=nudge]'),                                                                // a suggestion was taken: the next one, if there is one
     $(zone + ' h1'), $(zone + ' h2'), zone === '#side' && $('.peek'), $('#menu h1'));
 }
 function reveal(row, el) {   // scroll a sideways row just far enough to show el and a little of what follows it
   if (!el) return;
-  const a = row.getBoundingClientRect(), r = el.getBoundingClientRect();
-  if (r.left < a.left + 36) row.scrollLeft -= a.left + 36 - r.left; else if (r.right > a.right - 36) row.scrollLeft += r.right - a.right + 36;
+  const a = row.getBoundingClientRect(), r = el.getBoundingClientRect(), m = Math.max(0, Math.min(REVEAL_PX, (a.width - r.width) / 2));
+  if (r.left < a.left + m) row.scrollLeft -= a.left + m - r.left; else if (r.right > a.right - m) row.scrollLeft += r.right - a.right + m;
 }
-function fit() {   // what depends on sizes on screen: how tall the bar docked to the bottom edge is (the toast and the focus keep clear of it), and which edge of a sideways row hides more
-  const bar = $('.co-bar'), side = $('#side');
-  document.documentElement.style.setProperty('--dock', ((bar && bar.offsetHeight) || (PHONE.matches && !S.open && shows(side) ? side.offsetHeight : 0)) + 'px');
-  document.querySelectorAll('.chips,.courses').forEach(row => {
+function fit() {   // what depends on sizes on screen
+  const root = document.documentElement.style, bar = $('.co-bar'), side = $('#side'), menu = $('#menu'), mid = $('.p-mid'), ng = $('.p-mid>.nudge'), docked = PHONE.matches && !S.open && shows(side);
+  if (ng) {   // the suggestion takes its short form where height is scarce, and is pinned to the foot of the list only while enough of the list shows above it
+    ng.classList.toggle('brief', PHONE.matches ? !S.open : innerHeight <= 800);
+    const loose = docked || mid.clientHeight - ng.offsetHeight < PIN_PX;
+    ng.classList.toggle('loose', loose);
+    mid.style.setProperty('--nh', loose ? '0px' : ng.offsetHeight + 12 + 'px');
+  }
+  root.setProperty('--dock', ((bar && bar.offsetHeight) || (docked ? side.offsetHeight : 0)) + 'px');   // the bar docked to the bottom edge: the toast and the focus keep clear of it
+  root.setProperty('--bar', (PHONE.matches ? 0 : $('#bar').offsetHeight) + 'px');                          // the top bar, where it stays in view
+  root.setProperty('--gut', (menu.offsetWidth - menu.clientWidth) / 2 + 'px');                              // the scrollbar gutter either side of a pay screen
+  root.setProperty('--foot', ($('.p-foot')?.offsetHeight || 0) + 'px');                                      // the open sheet's footer
+  document.querySelectorAll('.chips,.courses').forEach(row => {   // which edge of a sideways row hides more
     const a = row.getBoundingClientRect(), f = row.firstElementChild, l = row.lastElementChild;
     row.classList.toggle('less', !!f && f.getBoundingClientRect().left < a.left - 1);
     row.classList.toggle('more', !!l && l.getBoundingClientRect().right > a.right + 1);
   });
 }
-function settle(key, top) {   // a redraw must not move the control that was just pressed, nor leave it under the docked plate
+// A redraw must not move the control that was just pressed, nor leave it under the docked plate.
+// Returns true when the list had to be moved clear of a docked plate that grew, which takes the control out from under the finger.
+function settle(key, top) {
   const el = match(key) || (key.startsWith('less|') && match(['add', key.split('|')[1], '', '', '', ''].join('|')));
-  if (!el || !el.closest('#menu')) return;
+  if (!el || !el.closest('#menu')) return false;
   const box = PHONE.matches ? document.scrollingElement : $('#menu'), dy = el.getBoundingClientRect().top - top;
   if (Math.abs(dy) > 1) {
     const from = box.scrollTop;
     box.scrollTop = from + dy;
-    const short = dy - (box.scrollTop - from);   // the page got shorter than its scroll position: hold room at its end until the next screen
+    const short = dy - (box.scrollTop - from);   // the page got shorter than its scroll position: hold room at its end
     if (short > 1) { slack += short; $('#menu').style.setProperty('--slack', slack + 'px'); box.scrollTop += short; }
   }
   const side = $('#side');
-  if (PHONE.matches && !S.open && shows(side)) { const under = el.getBoundingClientRect().bottom + 12 - side.getBoundingClientRect().top; if (under > 0) scrollBy(0, under); }
+  if (PHONE.matches && !S.open && shows(side)) { const under = el.getBoundingClientRect().bottom + DOCK_GAP_PX - side.getBoundingClientRect().top; if (under > 0) { scrollBy(0, under); return true; } }
+  return false;
+}
+function trim() {   // room held at the end of a list is given back as soon as it is out of view, so it never piles up
+  if (!slack) return;
+  const box = PHONE.matches ? document.scrollingElement : $('#menu'), cut = Math.min(slack, Math.floor(box.scrollHeight - box.clientHeight - box.scrollTop));
+  if (cut > 0) { slack -= cut; slack > 0 ? $('#menu').style.setProperty('--slack', slack + 'px') : $('#menu').style.removeProperty('--slack'); }
 }
 const firm = () => { slack = 0; $('#menu').style.removeProperty('--slack'); };
+const free = () => { heldLines = heldSide = 0; $('#side').style.minHeight = ''; $('.lines')?.style.removeProperty('min-height'); };   // the order list and the open sheet go back to their own height
+const DRAWN = new Map();
+const draw = (el, html) => { if (DRAWN.get(el) !== html) { el.innerHTML = html; DRAWN.set(el, html); } };   // a part of the screen that comes out the same is left as it is
 const overlays = () => { $('#app').inert = !$('#start').hidden || !$('#still').hidden; };   // nothing behind the start screen or a dialog can be reached
 function render() {
   const pay = S.view === 'checkout' || S.view === 'done', items = totals().items;
   const act = document.activeElement, inApp = !!act && act !== document.body && $('#app').contains(act);
   const key = inApp ? keyOf(act.closest('[data-a]')) : '', zone = !inApp ? '' : act.closest('#side') ? '#side' : act.closest('#bar') ? '#bar' : '#menu', rel = inApp && !!act.closest('.rel');
   const list = $('.p-mid'), top = list ? list.scrollTop : 0, same = drawn === S.view + S.at, rows = ['.chips', '.courses'], sx = rows.map(s => $(s)?.scrollLeft || 0);
+  const xi = inApp && act.matches('.x') ? [...document.querySelectorAll('#side .x')].indexOf(act) : -1;
   drawn = S.view + S.at;
   if (!items || !PHONE.matches) S.open = false;
   $('#app').classList.toggle('paying', pay);
-  $('#bar').innerHTML = bar();
-  $('#menu').innerHTML = VIEW[S.view]();
+  draw($('#bar'), bar());
+  draw($('#menu'), VIEW[S.view]());
   const side = $('#side');
   side.className = 'side' + (S.open ? ' open' : '') + (items ? '' : ' empty');   // set on every screen, so an open sheet and its scrim never outlive a move to checkout
-  if (!pay) side.innerHTML = panel();
+  if (!pay) draw(side, panel());
+  side.style.minHeight = S.open && keepTall && heldSide ? heldSide + 'px' : '';   // an open sheet keeps its height while lines are being removed, so they do not move down under the finger
   // On a phone the open plate is a dialog: the page behind it is out of reach and does not scroll.
   ['role', 'aria-modal'].forEach((a, k) => S.open ? side.setAttribute(a, k ? 'true' : 'dialog') : side.removeAttribute(a));
   $('#bar').inert = $('#menu').inert = S.open;
@@ -1206,9 +1324,9 @@ function render() {
   });
   fit();
   if (toHead) { if (inApp || toHead > 1) $('#menu h1')?.focus({preventScroll: true}); toHead = 0; }
-  else if (inApp) refocus(key, zone, rel);
+  else if (inApp) refocus(key, zone, rel, xi);
   roll();
-  mem('sessionStorage', 'uj-order', S.started && S.view !== 'done' ? JSON.stringify(S) : null);   // a reload keeps the order
+  mem('sessionStorage', 'uj-order', S.started ? JSON.stringify(S) : null);   // a reload keeps the order, and the order number while it is up
 }
 const hist = (how, st) => { try { history[how]({...st, o: S.t0}, ''); } catch {} };   // every history entry carries its order, so one left behind by an earlier customer leads nowhere
 function nav(view, patch, push = true) {
@@ -1222,37 +1340,45 @@ function arrive(from) {   // the new screen's entrance; from is the point a jour
   if (reduced) return;
   if (h && from) { const b = h.getBoundingClientRect(); h.style.setProperty('--ox', from[0] - b.left + 'px'); h.style.setProperty('--oy', from[1] - b.top + 'px'); }
   clearTimeout(arriveT); m.classList.remove('in'); void m.offsetWidth; m.classList.add('in');
-  arriveT = setTimeout(() => m.classList.remove('in'), 340);
+  arriveT = setTimeout(() => m.classList.remove('in'), ENTER_MS);
 }
-function attract() {   // one pass through the journeys, then it rests on the first; with reduced motion it does not move at all
+function attract() {   // one pass through the journeys, then it rests on the first; it can be paused, and with reduced motion it does not move at all
   let k = 0;
+  const stop = () => { clearInterval(cycle); cycle = null; };
   const show = () => {
     const m = MENU[k % MENU.length];
     $('#s-tray').innerHTML = tray(ids(m), {under: 2, fresh: reduced ? null : new Set([0, 1, 2, 3, 4])});
     $('#s-now').innerHTML = `<div class="now"><span><b>${esc(m.title)}</b><i>${m.country}, all five courses</i></span><strong>${inr(m.full.price)}</strong><em class="pill hot">save ${inr(m.full.save)}</em></div>`;
-    if (k++ >= MENU.length) clearInterval(cycle);
+    if (k++ >= MENU.length) { stop(); spin = null; $('#s-pause').hidden = true; }
   };
-  clearInterval(cycle); show();
-  if (!reduced) cycle = setInterval(show, 4200);
+  stop(); show();
+  spin = reduced ? null : on => { stop(); if (on) cycle = setInterval(show, SLIDE_MS); $('#s-pause').textContent = on ? 'Pause' : 'Play'; $('#s-pause').setAttribute('aria-label', on ? 'Pause the slideshow' : 'Play the slideshow'); };
+  $('#s-pause').hidden = !spin;
+  if (spin) spin(true);
 }
 
 /* ---------- idle, the "Still there?" dialog and the order-number countdown ---------- */
 function poke() {   // time in another tab or app is not idle time, paying is given longer than browsing, and an order on its way to the kitchen is left alone
   clearTimeout(idleT);
   if (!S.started || S.view === 'done' || document.hidden || sending) return;
-  idleT = setTimeout(() => ask(true), S.view === 'checkout' ? IDLE_PAY_MS : IDLE_MS);
+  idleT = setTimeout(() => ask('idle'), S.view === 'checkout' ? IDLE_PAY_MS : IDLE_MS);
 }
-const drawStill = () => { $('#still-p').innerHTML = stillIdle ? `This order clears in <b>${plural(stillN, 'second')}</b>.` : 'This clears your order.'; };
-function ask(idle) {   // idle: the countdown before an untouched order clears. Otherwise: the question behind "Start over".
+// One dialog, three uses: the countdown before an untouched order clears (idle), the question behind "Start over" (over), and how to order (help).
+const HELP = `<ol><li>Pick a journey for a full five-course plate, or add single dishes from All dishes.</li><li>Your plate shows what you have chosen. Add or remove dishes any time before you pay.</li><li>Press Pay, choose how to pay, and wait for your order number to be called.</li></ol><p>Allergies, dietary needs or a question? Please ask at the counter.</p>`;
+const STILL = {idle: ['Still there?', 'Keep my order'], over: ['Start over?', 'Keep my order'], help: ['How to order', 'Close']};
+const drawStill = () => { $('#still-p').innerHTML = stillKind === 'idle' ? `This order clears in <b>${plural(stillN, 'second')}</b>.` : stillKind === 'over' ? 'This clears your order.' : HELP; };
+function ask(kind) {
   const box = $('#still');
   if (box.hidden) asked = document.activeElement;
-  stillIdle = idle; stillN = WARN_S;
-  $('#still-h').textContent = idle ? 'Still there?' : 'Start over?';
+  stillKind = kind; stillN = WARN_S;
+  $('#still-h').textContent = STILL[kind][0]; $('#still [data-a=awake]').textContent = STILL[kind][1];
+  $('#still [data-a=reset]').hidden = kind === 'help';
+  box.firstElementChild.setAttribute('role', kind === 'help' ? 'dialog' : 'alertdialog');
   drawStill();
   box.hidden = false; overlays();
   $('#still [data-a=awake]').focus();
   clearInterval(stillT);
-  if (idle) stillT = setInterval(() => { if (--stillN <= 0) return reset(); drawStill(); if (stillN === 10) say('This order clears in 10 seconds.'); }, 1000);
+  if (kind === 'idle') stillT = setInterval(() => { if (--stillN <= 0) return reset(); drawStill(); if (stillN === WARN_SAY_S) say(`This order clears in ${WARN_SAY_S} seconds.`); }, 1000);
 }
 const drawAuto = () => { const el = $('#auto'); if (el) el.textContent = plural(autoN, 'second'); };
 function hold() {   // the order number's countdown. It does not run while the page is in the background, so a number is never used up unseen.
@@ -1261,59 +1387,69 @@ function hold() {   // the order number's countdown. It does not run while the p
 }
 function touch() {   // any touch or key press is someone being there
   poke();
-  if (!$('#still').hidden && stillIdle) { stillN = WARN_S; drawStill(); }
+  if (!$('#still').hidden && stillKind === 'idle') { stillN = WARN_S; drawStill(); }
   if (S.view === 'done') { autoN = DONE_S; drawAuto(); }
 }
-function stir() { const now = performance.now(); if (now - stirAt > 1000) { stirAt = now; touch(); } }   // so is scrolling, the wheel or a moving mouse; once a second is often enough to note it
+function stir() { const now = performance.now(); if (now - stirAt > STIR_MS) { stirAt = now; touch(); } }   // so is scrolling, the wheel or a moving mouse
 function reset() {
   [stillT, autoT, cycle].forEach(clearInterval); [idleT, toastT].forEach(clearTimeout);
-  S = init(S.no); rolled = {}; undoS = null; toHead = 0; lastTap = null; keepTall = false; firm();
+  S = init(S.no); rolled = {}; undoS = null; toHead = 0; lastTap = null; keepTall = false; sending = false; slots = []; firm(); free();
   $('#toast').hidden = true; $('#still').hidden = true; $('#start').hidden = false;
   render(); $('#menu').scrollTop = 0; scrollTo(0, 0); attract();
   $('#start [data-a=start]').focus({preventScroll: true});
 }
 function nextNo() {   // ponytail: a stand-in that survives a reload on this device; take the number from the system that receives the order when there is one
-  S.no = Math.max(S.no, +mem('localStorage', 'uj-no') || 0) + 1;
+  const kept = +mem('localStorage', 'uj-no');
+  S.no = Math.max(S.no, Number.isSafeInteger(kept) && kept > 0 && kept < 1e6 ? kept : 0) + 1;
   mem('localStorage', 'uj-no', String(S.no));
   return S.no;
 }
 
 /* ---------- actions ---------- */
-const tidy = () => { if (S.plates.length > 1 && !S.plates[S.at].items.length) { S.plates.splice(S.at, 1); S.at = Math.max(0, S.at - 1); } };
 const A = {
   start: d => { S.started = true; S.mode = d.m; S.t0 = Date.now(); S.taps = 1; clearInterval(cycle); $('#start').hidden = true; $('#s-tray').innerHTML = ''; toHead = 2; firm(); render(); $('#menu').scrollTop = 0; scrollTo(0, 0); poke();
     hist('replaceState', {view: 'home'}); },
   home: () => S.view === 'done' ? A.reset() : nav('home'),
   back: () => nav(S.prev === 'dishes' || (S.prev === 'country' && own(BY, S.cid)) ? S.prev : 'home'),   // from the pay screen, back to the list the customer came from
   dishes: () => nav('dishes'),
-  course: d => {   // the new list starts under the pinned tabs. Only the list's own scroll box is moved, never the page around it.
+  course: d => {   // the new list starts under the pinned tabs. Only what scrolls the list is moved: its own box on a wide screen, the page on a phone.
     S.course = d.c; firm(); hist('replaceState', {view: 'dishes', cid: S.cid, course: d.c}); render();
     const over = $('.courses').getBoundingClientRect().bottom + 6 - $('.grid2').getBoundingClientRect().top;
     if (over > 0) PHONE.matches ? scrollBy(0, -over) : ($('#menu').scrollTop -= over);
   },
   go: d => { const r = $(`.tile[data-id=${d.id}]`)?.getBoundingClientRect(); nav('country', {cid: d.id}); if (r) arrive([r.left + r.width / 2, r.top + r.height / 2]); },
-  well: d => nav('dishes', {course: d.c}),
+  well: d => { if (S.view === 'dishes') { S.open = false; A.course(d); } else nav('dishes', {course: d.c}); },   // an empty section of the plate opens that course
   mode: () => { S.mode = S.mode === 'in' ? 'out' : 'in'; render(); say(S.mode === 'in' ? 'Eating here.' : 'Taking away.'); },
   more: () => { S.open = !S.open; render(); (S.open ? $('.more-btn') : $('.peek'))?.focus({preventScroll: true}); },
+  peekn: () => { if (PHONE.matches && !S.open) A.more(); },   // the words of the docked suggestion open the plate, where it reads in full
+  help: () => ask('help'),
+  pause: () => { if (spin) spin(!cycle); },
   add: d => { if (d.rel) S.taken++; add([d.id]); },
   // An emptied plate stays the active one, so the card under the finger reads Add again and never shows another plate's count.
   less: d => { const pl = S.plates[S.at], k = pl.items.lastIndexOf(d.id); if (k < 0) return; pl.items.splice(k, 1); render(); say(`${ITEM[d.id].name} removed. ${inr(totals().price)} to pay.`); },
   journey: d => add(ids(BY[d.id]), true, BY[d.id].title + ' Full Journey added'),
   trio: d => add(ids(BY[d.id], TRIO), true, BY[d.id].title + ' Trio added'),
-  lucky: () => {   // Undo takes the journey off again and returns to the wall it was picked from
-    const m = MENU[Math.floor(Math.random() * MENU.length)], before = snap({view: S.view, cid: S.cid});
-    S.view = 'country'; S.cid = m.id; hist('pushState', {view: 'country', cid: m.id, course: S.course}); toHead = 1; firm();
-    add(ids(m), true, 'Surprise: ' + m.title + ' added', before); $('#menu').scrollTop = 0; scrollTo(0, 0); arrive();
+  lucky: (d, re) => {   // Undo takes the journey off again and returns to the wall it was picked from; "Another" swaps it for a different one
+    const pool = MENU.filter(m => !re || m.id !== S.cid), m = pool[Math.floor(Math.random() * pool.length)], before = re || snap({view: S.view, cid: S.cid, back: 1});
+    S.view = 'country'; S.cid = m.id; hist(re ? 'replaceState' : 'pushState', {view: 'country', cid: m.id, course: S.course}); toHead = 1; firm();
+    add(ids(m), true, 'Surprise: ' + m.title + ' added', before); $('#toast-again').hidden = false; $('#menu').scrollTop = 0; scrollTo(0, 0); arrive();
+  },
+  again: () => {   // the surprise goes back and another is picked; Undo still returns to the order as it was before the first
+    if (!undoS) return;
+    const keep = undoS, d = JSON.parse(keep);
+    Object.assign(S, {plates: d.plates, at: d.at, skip: d.skip}); A.lucky(null, keep);
   },
   nudge: () => { const n = nudge(S.plates[S.at], S.at); if (n) { S.taken++; add(n.add.map(i => i.id)); } },
   quiet: () => { S.plates[S.at].quiet = true; render(); },
+  // A plate emptied here stays the active one until the customer moves off it, so no other plate's lines or links slide in under the finger.
+  // The messages lead with what happened, which is the part that must survive being cut short on a narrow screen.
   remove: d => {
     const pl = S.plates[S.at], it = ITEM[pl.items[+d.k]];
     if (!it) return;
     const before = snap();
-    pl.items.splice(+d.k, 1); tidy(); render(); toast(it.name + ' removed', before);
+    pl.items.splice(+d.k, 1); render(); toast('Removed ' + it.name, before);
   },
-  clear: () => { const before = snap(); S.plates[S.at].items = []; tidy(); render(); toast('Plate cleared', before); },
+  clear: () => { const before = snap(); S.plates[S.at].items = []; render(); toast(S.plates.length > 1 ? `Cleared Plate ${S.at + 1}` : 'Cleared your plate', before); },
   plate: d => {   // a plate left empty is cleared away once the customer moves off it
     const to = +d.i, from = S.at;
     if (S.plates.length > 1 && to !== from && !S.plates[from].items.length) { S.plates.splice(from, 1); S.at = to > from ? to - 1 : to; } else S.at = to;
@@ -1333,46 +1469,59 @@ const A = {
     const before = snap({view: 'checkout'}), n = live().findIndex(x => x.i === +d.i) + 1;
     S.plates.splice(+d.i, 1); if (!S.plates.length) S.plates.push({items: []}); S.at = 0;
     if (totals().items) render(); else { nav('home', null, false); hist('replaceState', {view: 'home'}); }   // an emptied order has no pay screen left to go back to
-    toast(`Plate ${n} removed`, before);
+    toast(`Removed Plate ${n}`, before);
   },
   extra: d => {
-    const list = d.ids.split(',');
-    if (+d.i < 0) { let i = S.plates.findIndex(pl => !pl.items.length); if (i < 0) i = S.plates.push({items: []}) - 1; S.plates[i].items.push(...list); }
-    else S.plates[+d.i].items.push(...list);
-    S.skip.push(d.id); S.taken++; render(); say(`Added. ${inr(totals().price)} to pay.`);
+    const list = d.ids.split(',').filter(id => own(ITEM, id)), before = snap({view: 'checkout'});
+    let i = +d.i;
+    if (!list.length) return;
+    if (i < 0) { i = S.plates.findIndex(pl => !pl.items.length); if (i < 0) i = S.plates.push({items: []}) - 1; }
+    if (!S.plates[i]) return;
+    S.plates[i].items.push(...list);
+    S.skip.push(d.id); S.taken++; render();
+    toast(`Added ${list.length > 1 ? 'a second plate' : ITEM[list[0]].name}. ${inr(totals().price)} to pay.`, before);
   },
   nob: () => { S.skip.push('all'); render(); },
   undo: () => {   // the order goes back as it was, and so does the screen if the action had left it
     if (!undoS) return;
-    const d = JSON.parse(undoS), turn = !!d.view && d.view !== S.view;
+    const d = JSON.parse(undoS), turn = !!d.view && d.view !== S.view, back = d.back;
+    delete d.back;
     Object.assign(S, d); hush();
-    if (turn) { hist('replaceState', {view: S.view, cid: S.cid, course: S.course}); firm(); render(); $('#menu').scrollTop = 0; scrollTo(0, 0); poke(); arrive(); } else render();
+    if (turn) {
+      // an action that added a history entry gives it back, if that entry is still the current one
+      if (back && history.state && history.state.o === S.t0 && history.state.view === 'country') { skipPop = true; setTimeout(() => { skipPop = false; }, 600); history.back(); }
+      else hist('replaceState', {view: S.view, cid: S.cid, course: S.course});
+      firm(); render(); $('#menu').scrollTop = 0; scrollTo(0, 0); poke(); arrive();
+    } else render();
     say('Put back.'); land($('#side h2'), $('.peek'), $('#menu h1'));
   },
   paid: async () => {
     const t = totals(), mine = S;
-    if (sending || !t.items) return;
-    const order = {mode: S.mode, pay: S.pay, total: t.price, saved: t.save, duo: t.duo, plates: live().map(x => ({deal: label(x.pr), price: x.pr.price, items: [...x.pl.items]}))};
-    sending = true; S.paying = 'sending'; clearTimeout(idleT); render();   // while the order is on its way nothing else can be pressed and the idle timer waits
+    if (sending || !t.items || S.view !== 'checkout') return;
+    // ponytail: id stays the same when the customer tries again, so the receiving system can refuse an order it already has
+    const order = {id: `${S.t0}-${S.no}`, mode: S.mode, pay: S.pay, total: t.price, saved: t.save, duo: t.duo, plates: live().map(x => ({deal: label(x.pr), price: x.pr.price, items: [...x.pl.items]}))};
+    // While the order is on its way nothing else can be pressed, the idle timer waits, and a warning or message already on screen is put away.
+    sending = true; S.paying = 'sending'; clearTimeout(idleT); clearInterval(stillT); $('#still').hidden = true; hush(); render();
     let res, err = null;
     try {
       res = await Promise.race([(window.UJ.submitOrder || submitOrder)(order), new Promise((_, no) => setTimeout(() => no(new Error(`no answer within ${SEND_MS / 1000} s`)), SEND_MS))]);
     } catch (e) { err = e || new Error('hand-off failed'); }
-    sending = false;
     if (S !== mine) return;   // the order was cleared meanwhile: its answer belongs to nobody on screen
+    sending = false;
     if (err) {   // the order did not go: say so, keep everything, let them try again. No order number is used up.
       console.error('order hand-off failed', err);
       S.paying = 'failed'; render(); poke();
       return;
     }
-    order.no = res && res.no != null ? res.no : nextNo();   // the number the receiving system gives back wins
+    const given = res && res.no;   // the number the receiving system gives back wins, if it is one
+    order.no = (Number.isFinite(given) && given >= 0) || (typeof given === 'string' && given.trim()) ? given : nextNo();
     if (DEMO) console.info('demo stats', {taps: S.taps, seconds: Math.round((Date.now() - S.t0) / 1000), suggestionsShown: S.shown.length, accepted: S.taken});
     S.paying = ''; S.receipt = order; doneAt = performance.now(); autoN = DONE_S; toHead = 2;
     nav('done'); hold();
   },
-  over: () => ask(false),
-  awake: () => { clearInterval(stillT); $('#still').hidden = true; overlays(); poke(); (asked && asked.isConnected ? asked : $('#menu h1'))?.focus({preventScroll: true}); },
-  reset: () => { if (S.view === 'done' && performance.now() - doneAt < TURN_MS) return; reset(); }   // a second tap meant for the pay button must not clear the order number
+  over: () => ask('over'),
+  awake: () => { clearInterval(stillT); $('#still').hidden = true; overlays(); poke(); (shows(asked) ? asked : $('#menu h1'))?.focus({preventScroll: true}); },
+  reset
 };
 // A dialog closes on the click, never on the press, so the tap that answers it cannot land on the page underneath.
 document.addEventListener('pointerdown', () => { keyed = false; S.taps++; touch(); });
@@ -1380,44 +1529,84 @@ document.addEventListener('keydown', e => {
   keyed = true; touch();
   if (e.repeat && (e.key === 'Enter' || e.key === ' ')) return e.preventDefault();   // a held key presses a button once, not again on whatever takes the focus next
   if (e.key === 'Escape') { if (!$('#still').hidden) A.awake(); else if (S.open) A.more(); }
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && undoS && $('#still').hidden && !sending) { e.preventDefault(); A.undo(); }   // the keyboard's own way to Undo
 });
 ['wheel', 'touchmove', 'pointermove'].forEach(t => document.addEventListener(t, stir, {passive: true}));
 document.addEventListener('scroll', stir, {capture: true, passive: true});
-// Every press comes through here. A press that follows another at once, in the same spot, on a control that has only just arrived there
-// (the list moved, the screen changed, a dialog closed) was aimed at what was there before, so it is dropped.
-// A second press on the same control counts, which is how a dish is added twice; removing is the exception, because the next line or plate slides into its place.
+// Every press comes through here.
+// A press that follows another in the same spot, on a control that was not there before that press (the list moved, the screen changed,
+// a dialog closed, the docked plate grew), was aimed at what was there before, so it is dropped; each dropped press starts the wait again.
+// A second press on the same control counts, which is how a dish is added twice. The exceptions are a combo or a toggle, where it is a double tap,
+// and removing, where the next line or plate takes the same place.
 const ident = b => ['a', 'id', 'c', 'i', 'm'].map(k => b.dataset[k] ?? '').join('|');
 const screenNow = () => [S.view, S.open, $('#still').hidden, $('#start').hidden].join();
+const when = e => { const now = performance.now(); return e.timeStamp > 0 && e.timeStamp <= now && now - e.timeStamp < 10000 ? e.timeStamp : now; };   // when the finger landed, which on a busy device is before the page gets to it
+function reach(x, y) {   // the controls that can be pressed within reach of a point, as they stand before a press there is acted on
+  const out = [];
+  for (const el of document.querySelectorAll('[data-a]')) {
+    const r = el.getBoundingClientRect();
+    if (!r.width || x < r.left - TAP_PX || x > r.right + TAP_PX || y < r.top - TAP_PX || y > r.bottom + TAP_PX) continue;
+    const px = Math.min(Math.max(x, r.left + 1), r.right - 1), py = Math.min(Math.max(y, r.top + 1), r.bottom - 1);
+    if (document.elementFromPoint(px, py)?.closest('[data-a]') === el) out.push({id: ident(el), l: r.left, t: r.top, r: r.right, b: r.bottom});
+  }
+  return out;
+}
+const REPEAT = {journey: REPEAT_MS, trio: REPEAT_MS, mode: REPEAT_MS, remove: TWIN_MS, drop: ARRIVE_MS, clear: ARRIVE_MS};
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-a]'), a = b && b.dataset.a;
-  if (!a || !A[a] || sending || b.getAttribute('aria-disabled') === 'true') return;
-  const now = performance.now(), id = ident(b), p = lastTap, gap = p ? now - p.t : Infinity;
-  if (e.detail && p && Math.hypot(e.clientX - p.x, e.clientY - p.y) < TAP_PX
-    && (id !== p.id ? gap < (p.turn ? TURN_MS : TAP_MS) : (a === 'drop' && gap < TAP_MS) || (a === 'remove' && gap < TAP_MS / 2))) return;
-  if (a === 'paid' && e.detail && now - coAt < TURN_MS) return;   // the pay screen has only just opened
-  if (a !== 'undo') hush();
-  const d = b.dataset, key = b.closest('#menu') && !d.rel ? keyOf(b) : '', top = b.getBoundingClientRect().top, was = screenNow();
+  let b = e.target.closest('[data-a]'), again = null;
+  const now = when(e), x = e.clientX, y = e.clientY, p = lastTap, same = e.detail && p && Math.hypot(x - p.x, y - p.y) < TAP_PX;
+  if (sending) return;
+  // The list was moved clear of the docked plate, so the dish just added is no longer under the finger: a press on the plate in that spot still means "one more".
+  if (same && p.moved && p.a === 'add' && now - p.shown < ARRIVE_MS && e.target.closest?.('#side')) { b = match(p.key); again = p; if (!b) { p.shown = now; return; } }
+  const a = b && b.dataset.a;
+  if (!a || !A[a]) return;
+  const id = ident(b);
+  if (same && !again) {
+    const wait = id === p.id ? REPEAT[a] || 0
+      : p.near.some(n => n.id === id && x >= n.l && x <= n.r && y >= n.t && y <= n.b) ? 0   // it was there before: a neighbour, pressed on purpose
+      : p.turn ? TURN_MS : a === 'remove' && p.a === 'remove' ? TAP_MS : ARRIVE_MS;
+    if (now - p.shown < wait) {   // what slid in keeps being refused while the presses keep coming; a double tap is refused once
+      if (id !== p.id || a === 'drop' || a === 'clear') p.shown = now;
+      if (a === 'paid') coAt = now; else if (S.view === 'done') doneAt = now;
+      return;
+    }
+  }
+  if (a === 'paid' && e.detail && now - coAt < ARRIVE_MS) { coAt = now; return; }                                    // the pay screen has only just opened: its confirm button waits
+  if ((a === 'reset' || a === 'home') && S.view === 'done' && now - doneAt < ARRIVE_MS) { doneAt = now; return; }    // so has the order number: a tap meant for the confirm button must not clear it
+  if (a !== 'undo' && a !== 'again') hush();
+  const d = b.dataset, key = b.closest('#menu') && !d.rel ? keyOf(b) : '', top = b.getBoundingClientRect().top, was = screenNow(), near = again ? again.near : e.detail ? reach(x, y) : [];
   keepTall = !!b.closest('.p-mid');
+  if (keepTall) { heldLines = Math.max(heldLines, $('.lines')?.offsetHeight || 0); heldSide = S.open ? Math.max(heldSide, $('#side').offsetHeight) : 0; } else free();
   A[a](d);
-  const turn = was !== screenNow();
-  lastTap = e.detail ? {t: now, x: e.clientX, y: e.clientY, id, turn} : null;
-  if (key && !turn) settle(key, top);
+  const turn = was !== screenNow(), moved = (!!key && !turn && settle(key, top)) || !!again;
+  trim();
+  lastTap = e.detail ? {t: now, shown: performance.now(), x, y, id, a, key, turn, near, moved} : null;
+  place(match(keyOf(b)) || (b.isConnected ? b : null), e.detail ? [x, y] : null);
 });
-$('#side').addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && keepTall && tall) { keepTall = false; render(); } });
-document.addEventListener('focusin', e => { const row = e.target.closest?.('.chips,.courses'); if (row) reveal(row, e.target); });
+$('#side').addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && keepTall) { keepTall = false; free(); render(); } });   // the pointer has left the list: it settles to its own height
+// A sideways row follows the keyboard's focus. A pointer press must not scroll it, or the row would move between the press and its release.
+document.addEventListener('focusin', e => {
+  if (!keyed) return;
+  const row = e.target.closest?.('.chips,.courses');
+  if (row) reveal(row, e.target);
+  if (!$('#toast').contains(e.target)) place(e.target);
+});
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) [stillT, autoT].forEach(clearInterval), clearTimeout(idleT);
-  else if (S.view === 'done') hold(); else if (!$('#still').hidden && stillIdle) ask(true); else poke();
+  else if (S.view === 'done') hold(); else if (!$('#still').hidden && stillKind === 'idle') ask('idle'); else poke();
 });
 addEventListener('popstate', e => {   // the browser's Back and Forward move between screens; the order stays
-  if (!S.started || S.view === 'done' || !$('#still').hidden || sending) return;
+  if (skipPop) { skipPop = false; return; }   // Undo stepped back by itself and has already drawn the screen
+  if (!S.started || S.view === 'done') return;
+  if (!$('#still').hidden || sending) return hist('pushState', {view: S.view, cid: S.cid, course: S.course});   // not now: the browser is put back in step with the screen
   const st = e.state && e.state.o === S.t0 ? e.state : {view: 'home'};
   const ok = own(VIEW, st.view) && st.view !== 'done' && !(st.view === 'checkout' && !totals().items) && !(st.view === 'country' && !own(BY, st.cid));
   hush(); if (S.paying === 'failed') S.paying = '';
-  nav(ok ? st.view : 'home', {cid: own(BY, st.cid) ? st.cid : S.cid, course: COURSES.includes(st.course) ? st.course : S.course}, false);
+  nav(ok ? st.view : 'home', {cid: own(BY, st.cid) ? st.cid : S.cid, course: st.view === 'dishes' && COURSES.includes(st.course) ? st.course : S.course}, false);
 });
 PHONE.addEventListener('change', () => { firm(); render(); scrollTo(0, 0); });   // an open sheet does not outlive a turn to a wide screen, nor does the page's scroll position
 addEventListener('resize', fit);
+document.addEventListener('scroll', trim, {capture: true, passive: true});
 
 /* ---------- self-check: run UJ.selfCheck() in the console ---------- */
 function selfCheck() {
@@ -1451,16 +1640,22 @@ function selfCheck() {
   walk(0, []);
   return count + ' plates checked';
 }
-// submitOrder may be replaced (UJ.submitOrder = async order => ({no})); a payment provider calls UJ.paid() when the money arrives and UJ.payFailed() when it does not.
-window.UJ = {selfCheck, priceOf, totals, MENU, state: () => S, paid: () => A.paid(), payFailed: () => { if (S.view !== 'checkout' || sending) return; S.paying = 'failed'; render(); }};
+// submitOrder may be replaced (UJ.submitOrder = async order => ({no})). A payment provider calls UJ.paid(amount) when the money arrives and UJ.payFailed() when it does not.
+// Both only count while the pay screen is waiting for that payment: a call from another screen, for "At the counter", or for an amount that is not the total is ignored.
+const waiting = () => S.view === 'checkout' && S.pay !== 'counter' && !sending;
+window.UJ = {selfCheck, priceOf, totals, MENU, state: () => S,
+  paid: amount => { if (waiting() && (amount == null || amount === totals().price)) A.paid(); },
+  payFailed: () => { if (waiting()) { S.paying = 'failed'; render(); } }};
 
 /* ---------- boot (keeps the order across a reload, and across a republish in the viewer) ---------- */
 function revive(d) {   // an order carried over: every field is checked, and whatever no longer makes sense falls back to a fresh order's value
-  if (!d || typeof d !== 'object' || !Array.isArray(d.plates)) return false;
+  if (!d || typeof d !== 'object' || !Array.isArray(d.plates) || !d.started) return false;
   const texts = v => Array.isArray(v) ? v.filter(x => typeof x === 'string') : [], count = v => Number.isFinite(v) && v > 0 ? v : 0;
   const plates = d.plates.filter(pl => pl && Array.isArray(pl.items)).map(pl => ({items: pl.items.filter(id => own(ITEM, id)), ...(pl.quiet ? {quiet: true} : {})}));
-  const r = d.receipt, receipt = r && typeof r === 'object' && Number.isFinite(r.total) && Array.isArray(r.plates) && r.plates.every(p => p && Array.isArray(p.items) && p.items.every(id => own(ITEM, id))) ? r : null;
-  S = {...init(Number.isInteger(d.no) && d.no > 0 ? d.no : S.no), started: !!d.started, mode: d.mode === 'out' ? 'out' : 'in', view: own(VIEW, d.view) ? d.view : 'home', cid: own(BY, d.cid) ? d.cid : null,
+  const r = d.receipt, shown = v => (Number.isSafeInteger(v) && v >= 0) || (typeof v === 'string' && !!v.trim());
+  const receipt = r && typeof r === 'object' && shown(r.no) && Number.isFinite(r.total) && ['upi', 'card', 'counter'].includes(r.pay) && Array.isArray(r.plates) && r.plates.length
+    && r.plates.every(p => p && typeof p.deal === 'string' && Array.isArray(p.items) && p.items.length && p.items.every(id => own(ITEM, id))) ? r : null;
+  S = {...init(Number.isSafeInteger(d.no) && d.no > 0 && d.no < 1e6 ? d.no : S.no), started: true, mode: d.mode === 'out' ? 'out' : 'in', view: own(VIEW, d.view) ? d.view : 'home', cid: own(BY, d.cid) ? d.cid : null,
     course: COURSES.includes(d.course) ? d.course : 'sandwich', plates: plates.length ? plates : [{items: []}], at: d.at | 0, pay: ['upi', 'card', 'counter'].includes(d.pay) ? d.pay : 'upi',
     skip: texts(d.skip), prev: own(VIEW, d.prev) ? d.prev : 'home', t0: count(d.t0) || Date.now(), taps: count(d.taps), shown: texts(d.shown), taken: count(d.taken), receipt};
   S.at = Math.min(Math.max(0, S.at), S.plates.length - 1);
